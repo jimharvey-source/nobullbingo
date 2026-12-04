@@ -218,7 +218,7 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 <section id="v-lobby" hidden>
   <h2 id="lobbyTitle">Your game</h2>
   <div class="code" id="lobbyCode">----</div>
-  <div class="btns" id="lobbyInviteRow"><button id="lobbyInvite" class="red grow">Copy the invite</button></div>
+  <div class="btns" id="lobbyInviteRow"><button id="lobbyShare" class="red grow" hidden>Share the invite</button><button id="lobbyInvite" class="red grow">Copy the invite</button></div>
   <p class="mute" id="lobbyMsg" aria-live="polite"></p>
   <div id="lobbyHost" hidden><div class="btns"><button id="lobbyStart" class="go grow">Start the clock for everyone</button></div><p class="mute">Press it when the speaker starts. Every phone starts together.</p></div>
   <p id="lobbyWait" class="waiting" hidden>Waiting for the host to start the clock. Keep your phone handy.</p>
@@ -536,7 +536,10 @@ $("copyRes").onclick=()=>copy(resultText(),$("copied"),"Copied. Paste it into th
 $("bossBtn").onclick=()=>{$("boss").hidden=false};
 $("boss").onclick=()=>{$("boss").hidden=true};
 $("boss").onkeydown=e=>{if(e.key==="Enter"||e.key===" "||e.key==="Escape")$("boss").hidden=true};
-$("lobbyInvite").onclick=()=>copy("No Bull Bingo. Tap to join my game: https://nobullbingo.com/#"+E.code+"\nOr open nobullbingo.com and type the code "+E.code+".",$("lobbyMsg"),"Copied. Paste it into the group chat.");
+const invText=()=>"No Bull Bingo. Tap to join my game: https://nobullbingo.com/#"+E.code+"\nOr open nobullbingo.com and type the code "+E.code+".";
+$("lobbyInvite").onclick=()=>copy(invText(),$("lobbyMsg"),"Copied. Paste it into the group chat.");
+if(navigator.share){$("lobbyShare").hidden=false;$("lobbyInvite").classList.remove("red");
+$("lobbyShare").onclick=async()=>{try{await navigator.share({title:"No Bull Bingo",text:"No Bull Bingo. Tap to join my game, code "+E.code+".",url:"https://nobullbingo.com/#"+E.code});$("lobbyMsg").textContent="Shared. Watch the names arrive below."}catch(e){if(e.name!=="AbortError")copy(invText(),$("lobbyMsg"),"Sharing didn't work, so I copied the invite. Paste it into the group chat.")}}}
 $("lobbyStart").onclick=async()=>{$("lobbyStart").disabled=true;try{const r=await rpc("start_event",{p_code:E.code,p_host_token:E.host_token});E.started_at=r.started_at;E.offset=Date.parse(r.server_now)-Date.now();saveE();goPlay()}catch(e){$("lobbyMsg").textContent=e.message}$("lobbyStart").disabled=false};
 $("hostCreate").onclick=createGame;
 $("joinBtn").onclick=joinFromForm;
