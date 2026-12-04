@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>No Bull Bingo</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Bingo for anyone sitting through a speech. Tick the jargon as it lands and race your table to a full house. From Allcow: original thinking, no bull.">
+<meta name="description" content="Bingo for anyone sitting through a speech. Tick the jargon as it lands and race your friends to a full house. From Allcow: original thinking, no bull.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -109,6 +109,24 @@ details.own{border-top:2px solid var(--line);margin-top:20px;padding-top:4px}
 #cardbar button{min-height:44px;flex:none}
 details.own summary{font-weight:800;min-height:48px;display:flex;align-items:center;cursor:pointer}
 [hidden]{display:none!important}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--dab)}
+.race{list-style:none;padding:0;margin:8px 0 0}
+.race li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.race .who{font-weight:800;overflow-wrap:anywhere}
+.race .who small{font-weight:600;color:var(--mute)}
+.race .score{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.race .bar{grid-column:1/-1;height:8px;background:var(--soft)}
+.race .bar i{display:block;height:100%;background:var(--dab)}
+.race .need{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--dab)}
+.race li.me .who{text-decoration:underline;text-decoration-color:var(--dab);text-decoration-thickness:3px;text-underline-offset:4px}
+.racetop{font-weight:800;font-size:15px;margin:10px 0 0;padding:8px 12px;background:var(--soft);overflow-wrap:anywhere}
+.racetop b{color:var(--dab)}
+.waiting{font-weight:800;font-size:18px;border-left:6px solid var(--dab);padding:4px 0 4px 14px}
+.award{border:2px solid var(--line);padding:12px 14px;margin:10px 0}
+.award b{display:block;font-size:14px;color:var(--mute);font-weight:700}
+.award span{font-weight:900;font-size:20px}
+.award.badge{border-color:var(--dab);background:var(--glow)}
 #boss{position:fixed;inset:0;background:#f6f7f9;color:#1f2328;z-index:50;font:14px/1.4 system-ui,sans-serif;padding:20px 16px;overflow:auto}
 #boss .bh{display:flex;justify-content:space-between;font-weight:600;margin-bottom:14px}
 #boss .ev{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:10px 0;border-top:1px solid #d8dde3}
@@ -124,10 +142,10 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 <section id="v-home">
   <h1>No Bull Bingo</h1>
   <p class="lede">Enjoy the speech and play the game. Choose the words on the bingo card. Share it with your friends. Play to win and remember to be kind. <a href="manifesto.html">Read our manifesto</a>.</p>
-  <div class="btns"><button class="red grow" data-go="together">Play with your table</button><button class="go grow" data-go="setup">Play on your own</button></div>
+  <div class="btns"><button class="red grow" data-go="together">Play with your friends</button><button class="go grow" data-go="setup">Play on your own</button></div>
   <div class="card mini" id="demo" aria-label="An example card"></div>
   <div class="two">
-    <div class="panel"><h3>Play together</h3><p>One code for the whole table. Everyone gets the same words in a different order, so the race is fair and the room's in on the joke.</p><button data-go="together">Get a code</button></div>
+    <div class="panel"><h3>Play together</h3><p>One code for all your friends. Everyone gets the same words in a different order, and a live board shows who's closest.</p><button data-go="together">Start or join a game</button></div>
     <div class="panel"><h3>Learn from it</h3><p>Every word you tick is one the speaker could have cut. After the game, see what they might have said instead.</p><button data-go="clean">Writing a speech?</button></div>
   </div>
   <div class="panel fill"><h3>The rules of the house</h3><p>The game laughs at words, never at people. Nobody is named, rated or shamed, and the speaker is welcome to play.</p><p class="mute" style="margin:0">The top-left square is always "I'll keep this brief". You start with it ticked. They always say it.</p></div>
@@ -157,9 +175,12 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 
 <section id="v-play" hidden>
   <div class="clock"><div class="time" id="time">0:00.0</div><div class="status" id="status">Next: a line</div></div>
+  <p class="racetop" id="raceTop" hidden></p>
   <div class="card" id="board"></div>
+  <div id="speakerView" hidden><div class="panel fill"><h3>You're the speaker</h3><p>Watch the room. If nobody gets a line, you win the Clean Speech badge.</p></div></div>
   <div class="btns"><button id="bossBtn">Boss mode</button><button id="endBtn" class="grow">End the game</button></div>
   <p class="mute" id="near"></p>
+  <div id="raceBox" hidden><h3>The race</h3><ul class="race" id="race"></ul></div>
 </section>
 
 <section id="v-result" hidden>
@@ -168,6 +189,7 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
   <p class="mute" id="rMeta"></p>
   <div class="card mini" id="rCard"></div>
   <ul class="calls" id="rCalls"></ul>
+  <div id="awards" hidden></div>
   <div class="btns"><button class="go grow" id="copyRes">Copy my result</button><button class="grow" id="again">Play again</button></div>
   <p class="mute" id="copied" aria-live="polite"></p>
   <div class="msg">Fit the mood and the occasion. Focus on what matters to the audience. Say it in a way that sticks in the mind and reaches through the alcohol.</div>
@@ -178,12 +200,31 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 </section>
 
 <section id="v-together" hidden>
-  <h2>Play with your table</h2>
-  <p>Everyone gets the same sixteen words in a different order. First full house shouts.</p>
-  <div class="panel"><h3>Got a code?</h3><label for="joinCode">Type it here</label><input type="text" id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="XM-7K2Q"><div class="btns"><button id="joinBtn" class="go grow">Join the game</button></div><p class="mute" id="joinMsg" aria-live="polite"></p></div>
-  <div class="panel"><h3>Starting a game?</h3><p class="mute">Pick what you're sitting through, then send the invite to your table. Anyone who taps the link joins straight in.</p><div class="chips" id="hostPacks"></div><div class="code" id="hostCode" aria-live="polite">----</div><div class="btns"><button id="copyInvite" class="red grow">Copy the invite</button><button id="hostPlay" class="go grow">Play this code</button></div><p class="mute" id="inviteMsg" aria-live="polite"></p></div>
+  <h2>Play with your friends</h2>
+  <p>Everyone gets the same words in a different order. A live board shows who's closest, and the first full house wins the room.</p>
+  <div class="panel"><h3>Got a code?</h3>
+    <label for="joinCode">The code</label><input type="text" id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="XM-7K2Q">
+    <label for="joinNick">Your name for the board</label><input type="text" id="joinNick" maxlength="20" autocomplete="nickname" placeholder="A first name or a nickname">
+    <label class="check"><input type="checkbox" id="joinSpeaker"> I'm the speaker</label>
+    <div class="btns"><button id="joinBtn" class="go grow">Join the game</button></div><p class="mute" id="joinMsg" aria-live="polite"></p></div>
+  <div class="panel"><h3>Starting a game?</h3>
+    <label>What are you sitting through?</label><div class="chips" id="hostPacks"></div>
+    <p class="mute" id="hostWordsNote"></p>
+    <label for="hostNick">Your name for the board</label><input type="text" id="hostNick" maxlength="20" autocomplete="nickname" placeholder="A first name or a nickname">
+    <div class="btns"><button id="hostCreate" class="red grow">Create the game</button></div><p class="mute" id="hostMsg" aria-live="polite"></p></div>
+  <p class="mute">Names on the board are first names or nicknames. Games close after 24 hours and we delete them after 30 days.</p>
 </section>
 
+<section id="v-lobby" hidden>
+  <h2 id="lobbyTitle">Your game</h2>
+  <div class="code" id="lobbyCode">----</div>
+  <div class="btns" id="lobbyInviteRow"><button id="lobbyInvite" class="red grow">Copy the invite</button></div>
+  <p class="mute" id="lobbyMsg" aria-live="polite"></p>
+  <div id="lobbyHost" hidden><div class="btns"><button id="lobbyStart" class="go grow">Start the clock for everyone</button></div><p class="mute">Press it when the speaker starts. Every phone starts together.</p></div>
+  <p id="lobbyWait" class="waiting" hidden>Waiting for the host to start the clock. Keep your phone handy.</p>
+  <h3 id="lobbyCount">Who's playing</h3>
+  <ul class="race" id="lobbyList"></ul>
+</section>
 <section id="v-clean" hidden>
   <h2>The Clean Card test</h2>
   <p>Every bingo card is a list of words a speaker shouldn't use. Paste in your draft and see which squares it would light up. A speech that lights none is a Clean Card.</p>
@@ -291,28 +332,32 @@ function callOut(kind,word){
   clearTimeout(callTimer);callTimer=setTimeout(()=>{$("callBox").innerHTML=""},3500);
 }
 function tap(i){
-  if(i===0||S.ended)return;
+  if(i===0||S.ended||(E&&(E.full_ms!=null||E.ended_at)))return;
   const before=linesDone();S.ticks[i]=!S.ticks[i];
   if(S.ticks[i])buzz(30);
   const after=linesDone(),done=S.ticks.every(Boolean);
   if(S.ticks[i]){
-    if(done){callOut("Full house",S.words[i]);finish(true);return}
+    if(done){callOut("Full house",S.words[i]);if(E){S.running=false;clearInterval(timer);E.full_ms=Math.round(S.elapsed);saveE();renderBoard();pushProgress();$("near").textContent="Full house! The board shows the race. Results come when the host ends the speech.";return}finish(true);return}
     if(before<1&&after>=1&&!S.calls.some(c=>c.kind==="Line"))callOut("Line",S.words[i]);
     else if(before<2&&after>=2&&!S.calls.some(c=>c.kind==="Two lines"))callOut("Two lines",S.words[i]);
   }
   renderBoard();
+  if(E){E.ticks=S.ticks;E.calls=S.calls;saveE();pushProgress()}
 }
-function finish(full){
+function finish(full,fromServer){
   S.running=false;S.ended=true;clearInterval(timer);
   const ticked=S.words.filter((w,i)=>i>0&&S.ticks[i]);
   $("rTitle").textContent=full?"Full house":S.calls.length?S.calls[S.calls.length-1].kind+", and the speech ended":"The speaker got away with it";
   $("rTime").textContent=fmt(S.elapsed);
+  if(E&&E.full_ms!=null)$("rTime").textContent=fmt(E.full_ms);
+  if(E&&E.board&&fromServer){$("awards").hidden=false;$("awards").innerHTML=awardsHTML(E.board);renderList($("finalRace"),E.board.players);$("rTitle").textContent=E.is_speaker?"The speech is over":$("rTitle").textContent}else $("awards").hidden=true;
+  if(E&&E.is_speaker){$("rCard").innerHTML="";$("rCalls").innerHTML=""}
   $("rMeta").textContent=OCC[S.occ][0]+(S.code?" · code "+S.code:"")+" · "+ticked.length+" of 15 words ticked";
   $("rCard").innerHTML=cardHTML(S.words,S.ticks,false);
   $("rCalls").innerHTML=S.calls.map(c=>`<li><span>${c.kind}: '${esc(c.word)}'</span><b>${c.t}</b></li>`).join("");
   $("rSwaps").innerHTML=ticked.length?ticked.map(w=>`<li><b>${esc(w)}</b><br>${esc(swapFor(w))}</li>`).join(""):`<li>Nothing ticked. A clean speech, or a quiet night.</li>`;
   $("copied").textContent="";
-  setTimeout(()=>{$("callBox").innerHTML="";show("result")},full?1200:0);
+  setTimeout(()=>{$("callBox").innerHTML="";show("result")},full&&!fromServer?1200:0);
 }
 function resultText(){
   const ln=S.calls.map(c=>c.kind+" in "+c.t+" ('"+c.word+"')").join("\n");
@@ -320,22 +365,123 @@ function resultText(){
 }
 async function copy(text,el,ok){try{await navigator.clipboard.writeText(text);el.textContent=ok}catch(e){el.textContent="Copying isn't allowed here. Select and copy: "+text}}
 
-/* play together */
-let hostPack="XM",hostCode="";
+/* play together: live games through the No Bull Bingo database */
+const API="https://usrdldanumggyurrcxmz.supabase.co/rest/v1/rpc/",KEY="sb_publishable_o6rTMyB3oTahZwkhIKTyOw_ANklZ-pM";
+async function rpc(fn,args){
+  if(window.NBB_FAKE)return window.NBB_FAKE(fn,args);
+  let r;try{r=await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})}catch(e){throw new Error("No connection. Check your signal and try again.")}
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok){const m=(j&&j.message)||"";throw new Error(/no such game/.test(m)?"We can't find that game. Check the code.":/closed/.test(m)?"That game has finished.":/full/.test(m)?"That game is full.":"Something went wrong. Try again.")}
+  return j;
+}
+let hostPack="XM",E=null,poll=null,pushing=false,pushAgain=false;
+const CODE_RE=/^[A-Z]{2}-[2-9A-Z]{4}$/;
+function saveE(){store.set("nbb-event",E?JSON.stringify(E):"")}
+function serverNow(){return Date.now()+(E?E.offset:0)}
 function renderHost(){
   $("hostPacks").innerHTML=OCC.map(o=>`<button class="chip" aria-pressed="${o[1]===hostPack}" data-hp="${o[1]}">${o[0]}</button>`).join("");
-  if(!hostCode||hostCode.slice(0,2)!==hostPack)hostCode=newCode(hostPack);
-  $("hostCode").textContent=hostCode;
+  const own=ownWords();
+  $("hostWordsNote").textContent=own.length?"Your own words go on everyone's card: "+own.join(", ")+".":"Want your own words on everyone's card? Add them first under Play on your own, then Choose your own words.";
+  const n=store.get("nbb-nick")||"";if(!$("hostNick").value)$("hostNick").value=n;if(!$("joinNick").value)$("joinNick").value=n;
 }
-function playCode(code){
+function hostWords(){const own=ownWords();const picked=S.pack===hostPack?S.picked:[];const mine=own.concat(picked.filter(w=>!own.includes(w))).slice(0,15);return mine.concat(shuffle(PACKS[hostPack].words.filter(w=>!mine.includes(w)),Math.random)).slice(0,15)}
+async function createGame(){
+  const nick=$("hostNick").value.trim();if(!nick){$("hostMsg").textContent="Put your name in first, so your friends know who's hosting.";$("hostNick").focus();return}
+  $("hostCreate").disabled=true;$("hostMsg").textContent="Setting up your game...";
+  try{const ev=await rpc("create_event",{p_pack:hostPack,p_words:hostWords()});await joinGame(ev.code,nick,false,ev.host_token)}
+  catch(e){$("hostMsg").textContent=e.message}finally{$("hostCreate").disabled=false}
+}
+async function joinGame(code,nick,speaker,hostToken){
   code=code.toUpperCase().replace(/\s/g,"");
-  const pk=code.slice(0,2);
-  if(!/^[A-Z]{2}-[2-9A-Z]{4}$/.test(code)||!PACKS[pk])return false;
-  S.pack=pk;S.code=code;S.occ=occOf(pk);deal(code);
-  show("play");$("callBox").innerHTML="";$("time").textContent="0:00.0";renderBoard();
-  return true;
+  const j=await rpc("join_event",{p_code:code,p_nick:nick,p_speaker:!!speaker});
+  store.set("nbb-nick",nick);
+  E={code,host_token:hostToken||null,player_id:j.player_id,token:j.token,nick:j.nick,is_speaker:j.is_speaker,pack:j.pack,
+     words:[FREE].concat(shuffle(j.words,Math.random)),started_at:j.started_at,ended_at:j.ended_at,offset:Date.parse(j.server_now)-Date.now(),board:null,fullSent:false};
+  saveE();enterGame();
 }
-
+async function joinFromForm(){
+  const code=$("joinCode").value.toUpperCase().replace(/\s/g,""),nick=$("joinNick").value.trim();
+  if(!CODE_RE.test(code)||!PACKS[code.slice(0,2)]){$("joinMsg").textContent="That code doesn't look right. It's two letters, a dash and four characters, like XM-7K2Q.";return}
+  if(!nick){$("joinMsg").textContent="Put your name in, so your friends can see you on the board.";$("joinNick").focus();return}
+  $("joinBtn").disabled=true;$("joinMsg").textContent="Joining...";
+  try{await joinGame(code,nick,$("joinSpeaker").checked)}catch(e){$("joinMsg").textContent=e.message}finally{$("joinBtn").disabled=false}
+}
+function enterGame(){
+  S.pack=E.pack;S.occ=occOf(E.pack);S.code=E.code;S.words=E.words;
+  if(!E.ticks)E.ticks=S.words.map((_,i)=>i===0);
+  S.ticks=E.ticks;S.calls=E.calls||[];S.ended=false;
+  history.replaceState(null,"","#"+E.code);
+  clearInterval(poll);poll=setInterval(refresh,2500);refresh();
+  if(E.started_at)goPlay();else showLobby();
+}
+function showLobby(){
+  show("lobby");$("lobbyCode").textContent=E.code;$("lobbyMsg").textContent="";
+  $("lobbyTitle").textContent=E.host_token?"Your game is ready":"You're in, "+E.nick;
+  $("lobbyHost").hidden=!E.host_token;$("lobbyWait").hidden=!!E.host_token;
+}
+function goPlay(){
+  show("play");$("callBox").innerHTML="";
+  S.start=performance.now()-(serverNow()-Date.parse(E.started_at));S.running=!E.full_ms;
+  if(E.full_ms!=null){S.elapsed=E.full_ms;$("time").textContent=fmt(E.full_ms)}
+  clearInterval(timer);if(S.running)timer=setInterval(tick,100);
+  $("raceBox").hidden=false;$("speakerView").hidden=!E.is_speaker;$("board").hidden=E.is_speaker;$("bossBtn").hidden=E.is_speaker;
+  $("endBtn").textContent=E.host_token?"End the speech for everyone":"Leave the game";
+  renderBoard();renderRace();
+}
+function renderList(el,players){
+  const me=E&&E.nick;
+  el.innerHTML=players.length?players.map(p=>{const pct=Math.round(100*p.count/15);
+    const sc=p.is_speaker?"Speaker":p.full_ms!=null?"Full house "+fmt(p.full_ms):p.lines>=2?"Two lines":p.lines===1?"A line":p.count+" of 15";
+    return `<li class="${p.nick===me?"me":""}"><span class="who">${esc(p.nick)}${p.is_speaker?" <small>(the speaker)</small>":""}</span><span class="score">${esc(sc)}</span>${p.is_speaker?"":`<span class="bar"><i style="width:${pct}%"></i></span>`}${p.need&&p.full_ms==null?`<span class="need">${esc(p.nick)} needs '${esc(p.need)}'</span>`:""}</li>`}).join(""):`<li><span class="who">Nobody yet</span></li>`;
+}
+function renderRace(){
+  if(!E||!E.board)return;const pl=E.board.players;renderList($("race"),pl);
+  const ps=pl.filter(p=>!p.is_speaker);
+  const top=ps.slice(0,3).map(p=>`${esc(p.nick)} <b>${p.full_ms!=null?"full house":p.count+"/15"}</b>`).join(" · ");
+  $("raceTop").hidden=!ps.length;$("raceTop").innerHTML=(ps.length>3?"Leading: ":"")+top+(ps.length>3?` · ${ps.length-3} more below`:"");
+  E.seen=E.seen||{};
+  for(const p of ps){if(p.need&&p.nick!==E.nick&&p.full_ms==null&&E.seen[p.nick]!==p.need){E.seen[p.nick]=p.need;
+    if(S.view==="play"&&!$("callBox").innerHTML){$("callBox").innerHTML=`<div class="call">${esc(p.nick)} needs '${esc(p.need)}'<small>Will the speaker say it?</small></div>`;clearTimeout(callTimer);callTimer=setTimeout(()=>{$("callBox").innerHTML=""},3000)}}}
+}
+async function refresh(){
+  if(!E)return;
+  let b;try{b=await rpc("get_board",{p_code:E.code})}catch(e){return}
+  if(!b||!E)return;
+  E.board=b;E.offset=Date.parse(b.server_now)-Date.now();
+  renderList($("lobbyList"),b.players);$("lobbyCount").textContent="Who's playing ("+b.players.length+")";
+  if(b.started_at&&!E.started_at){E.started_at=b.started_at;saveE();buzz([80,40,80]);goPlay()}
+  if(S.view==="play")renderRace();
+  if(b.ended_at&&!E.ended_at){E.ended_at=b.ended_at;saveE();endedForAll()}
+}
+function needWord(){const n=[...nearSquares()];return n.length?S.words[n[0]]:null}
+async function pushProgress(){
+  if(!E||!E.started_at||E.is_speaker)return;
+  if(pushing){pushAgain=true;return}
+  pushing=true;
+  const ticked=S.words.filter((w,i)=>i>0&&S.ticks[i]);
+  const full=S.ticks.every(Boolean)?Math.round(S.elapsed):null;
+  try{await rpc("update_player",{p_id:E.player_id,p_token:E.token,p_ticked:ticked,p_lines:linesDone(),p_full_ms:full,p_need:needWord()})}catch(e){}
+  pushing=false;if(pushAgain){pushAgain=false;pushProgress()}else refresh();
+}
+function endedForAll(){
+  clearInterval(poll);poll=null;S.running=false;clearInterval(timer);
+  if(S.view!=="result")finish(S.ticks.every(Boolean),true);
+}
+function awardsHTML(b){
+  const pl=b.players.filter(p=>!p.is_speaker),wc=b.word_counts||{};const out=[];
+  const top=Object.entries(wc).sort((a,c)=>c[1]-a[1])[0];
+  if(top)out.push(["Word of the Night",`'${top[0]}', ticked by ${top[1]}`]);
+  const full=pl.filter(p=>p.full_ms!=null).sort((a,c)=>a.full_ms-c.full_ms);
+  if(full[0])out.push(["Fastest Dabber",`${full[0].nick}, full house in ${fmt(full[0].full_ms)}`]);
+  else{const lead=[...pl].sort((a,c)=>c.count-a.count)[0];if(lead&&lead.count)out.push(["Fastest Dabber",`${lead.nick}, ${lead.count} of 15`])}
+  const close=pl.filter(p=>p.full_ms==null).sort((a,c)=>c.count-a.count)[0];
+  if(close&&close.count)out.push(["Closest Call",`${close.nick}, ${close.count} of 15${close.need?", one word short of a line":""}`]);
+  const spk=b.players.find(p=>p.is_speaker);
+  let html=out.map(a=>`<div class="award"><b>${esc(a[0])}</b><span>${esc(a[1])}</span></div>`).join("");
+  if(spk&&!pl.some(p=>p.lines>0))html+=`<div class="award badge"><b>Clean Speech badge</b><span>${esc(spk.nick)}. Nobody got a line. Well spoken.</span></div>`;
+  return `<h2>Tonight's awards</h2>${html||"<p>No awards tonight. Nobody ticked a thing.</p>"}<h3>The final board</h3><ul class="race" id="finalRace"></ul>`;
+}
+function leaveGame(){clearInterval(poll);poll=null;E=null;saveE();S.code=""}
 /* clean card */
 function cleanCheck(){
   const text=$("draft").value;const out=$("cleanOut");
@@ -364,11 +510,11 @@ document.addEventListener("click",e=>{
   const p=e.target.closest("[data-pack]");if(p){if(S.pack!==p.dataset.pack)S.picked=[];S.pack=p.dataset.pack;S.occ=occOf(S.pack);S.code="";deal();renderSetup();return}
   const rm=e.target.closest("[data-rm]");if(rm){const w=rm.dataset.rm;if(S.picked.includes(w))S.picked=S.picked.filter(x=>x!==w);else{setOwn(ownWords().filter(x=>x!==w));return}S.code="";deal();renderPick();drawPreview();return}
   const pw=e.target.closest("#pick [data-w]");if(pw){const w=pw.dataset.w;S.picked=S.picked.includes(w)?S.picked.filter(x=>x!==w):S.picked.concat(w);S.code="";deal();renderPick();drawPreview();return}
-  const hp=e.target.closest("[data-hp]");if(hp){hostPack=hp.dataset.hp;hostCode="";renderHost();return}
+  const hp=e.target.closest("[data-hp]");if(hp){hostPack=hp.dataset.hp;renderHost();return}
   const sq=e.target.closest("#board .sq");if(sq){tap(+sq.dataset.i);return}
 });
-function goHome(){S.running=false;clearInterval(timer);$("callBox").innerHTML="";$("leave").hidden=true;history.replaceState(null,"",location.pathname);show("home")}
-$("homeBtn").onclick=()=>{if(S.running&&!S.ended){$("leave").hidden=false;return}goHome()};
+function goHome(){leaveGame();S.running=false;clearInterval(timer);$("callBox").innerHTML="";$("leave").hidden=true;history.replaceState(null,"",location.pathname);show("home")}
+$("homeBtn").onclick=()=>{if((S.running&&!S.ended)||(E&&!E.ended_at)){$("leave").hidden=false;return}goHome()};
 $("leaveYes").onclick=goHome;
 $("leaveNo").onclick=()=>{$("leave").hidden=true};
 function setOwn(list){S.own=list.join("\n");store.set("nbb-own",S.own);S.code="";deal();renderPick();drawPreview()}
@@ -380,19 +526,28 @@ $("seeCard").onclick=()=>{$("preview").scrollIntoView({behavior:"smooth",block:"
 $("clearPick").onclick=()=>{S.picked=[];setOwn([])};
 $("shuffle").onclick=()=>{S.code="";deal();renderSetup()};
 $("start").onclick=()=>{S.ticks=S.words.map((_,i)=>i===0);S.calls=[];S.elapsed=0;S.ended=false;show("play");$("callBox").innerHTML="";$("time").textContent="0:00.0";renderBoard();startClock()};
-$("endBtn").onclick=()=>finish(false);
-$("again").onclick=()=>{S.words=[];show("setup")};
+$("endBtn").onclick=async()=>{
+  if(!E){finish(false);return}
+  if(E.host_token){$("endBtn").disabled=true;try{await rpc("end_event",{p_code:E.code,p_host_token:E.host_token});await refresh()}catch(e){$("near").textContent=e.message}$("endBtn").disabled=false;return}
+  $("leave").hidden=false;
+};
+$("again").onclick=()=>{if(E){leaveGame();history.replaceState(null,"",location.pathname);show("together");return}S.words=[];show("setup")};
 $("copyRes").onclick=()=>copy(resultText(),$("copied"),"Copied. Paste it into the work chat.");
 $("bossBtn").onclick=()=>{$("boss").hidden=false};
 $("boss").onclick=()=>{$("boss").hidden=true};
 $("boss").onkeydown=e=>{if(e.key==="Enter"||e.key===" "||e.key==="Escape")$("boss").hidden=true};
-$("copyInvite").onclick=()=>copy("No Bull Bingo. Tap to join my table: https://nobullbingo.com/#"+hostCode+"\nOr open nobullbingo.com and type the code "+hostCode+". Same words, different order. First full house shouts.",$("inviteMsg"),"Copied. Paste it into the group chat.");
-$("hostPlay").onclick=()=>{playCode(hostCode);startClock()};
-$("joinBtn").onclick=()=>{if(playCode($("joinCode").value))startClock();else $("joinMsg").textContent="That code doesn't look right. It's two letters, a dash and four characters, like XM-7K2Q."};
+$("lobbyInvite").onclick=()=>copy("No Bull Bingo. Tap to join my game: https://nobullbingo.com/#"+E.code+"\nOr open nobullbingo.com and type the code "+E.code+".",$("lobbyMsg"),"Copied. Paste it into the group chat.");
+$("lobbyStart").onclick=async()=>{$("lobbyStart").disabled=true;try{const r=await rpc("start_event",{p_code:E.code,p_host_token:E.host_token});E.started_at=r.started_at;E.offset=Date.parse(r.server_now)-Date.now();saveE();goPlay()}catch(e){$("lobbyMsg").textContent=e.message}$("lobbyStart").disabled=false};
+$("hostCreate").onclick=createGame;
+$("joinBtn").onclick=joinFromForm;
 $("checkBtn").onclick=cleanCheck;
 
 S.own=store.get("nbb-own")||"";
-function fromLink(){const c=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(/^[A-Z]{2}-[2-9A-Z]{4}$/.test(c)&&PACKS[c.slice(0,2)]){show("together");$("joinCode").value=c;$("joinMsg").textContent="Code filled in from your invite. Tap Join when the speaker starts.";$("joinBtn").focus();return true}return false}
+function fromLink(){const c=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(CODE_RE.test(c)&&PACKS[c.slice(0,2)]){
+  let saved=null;try{saved=JSON.parse(store.get("nbb-event")||"null")}catch(e){}
+  if(saved&&saved.code===c&&!saved.ended_at){E=saved;enterGame();return true}
+  if(E&&E.code===c)return true;
+  show("together");$("joinCode").value=c;$("joinMsg").textContent="Code filled in from your invite. Add your name and tap Join.";$("joinNick").focus();return true}return false}
 window.addEventListener("hashchange",fromLink);
 demo();
 const hot=window.claude&&window.claude.hot;
