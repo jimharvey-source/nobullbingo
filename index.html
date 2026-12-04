@@ -95,6 +95,18 @@ footer.sign b{font-weight:900}
 #leave{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .leavebox{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:16px;width:min(528px,100%)}
 details.own{border-top:2px solid var(--line);margin-top:20px;padding-top:4px}
+.yours{background:var(--soft);padding:12px 14px;margin:4px 0 8px}
+.yours h3{margin:0 0 6px}
+.yours .chips{margin:4px 0 8px}
+.mine-chip{min-height:40px;font-size:14px;padding:0 10px 0 12px;background:var(--dab);border-color:var(--dab);color:#fff;font-weight:700;gap:8px}
+.mine-chip b{font-size:18px;line-height:1}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1}
+.addrow button{flex:none}
+.sq.mine{box-shadow:inset 0 0 0 4px var(--dab)}
+#cardbar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(528px,calc(100% - 24px));z-index:30;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 14px;font-weight:800;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#cardbar button{min-height:44px;flex:none}
 details.own summary{font-weight:800;min-height:48px;display:flex;align-items:center;cursor:pointer}
 [hidden]{display:none!important}
 #boss{position:fixed;inset:0;background:#f6f7f9;color:#1f2328;z-index:50;font:14px/1.4 system-ui,sans-serif;padding:20px 16px;overflow:auto}
@@ -127,14 +139,20 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
   <div class="btns"><button id="shuffle">Shuffle</button><button class="go grow" id="start">Start the clock</button></div>
   <div class="card mini" id="preview"></div>
   <p class="mute">Start the clock when the speaker starts. Tap a square each time a word lands. Tap again if you got it wrong.</p>
-  <details class="own"><summary>Choose your own words</summary>
-  <p class="mute">Tap words to put them on your card, or add your own. We deal the rest.</p>
+  <details class="own" id="ownBox"><summary>Choose your own words</summary>
+  <div class="yours">
+    <h3>On your card</h3>
+    <div class="chips" id="mine"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+  <label for="ownIn">Type a word or phrase</label>
+  <div class="addrow"><input type="text" id="ownIn" maxlength="40" placeholder="The words your speaker always says" autocomplete="off"><button class="go" id="ownAdd">Add</button></div>
+  <p class="mute">Words, not names.</p>
+  <label>Or tap words from the pack</label>
   <div class="chips pick" id="pick"></div>
-  <label for="own">Add your own <span class="mute">(one per line or split by commas)</span></label>
-  <textarea id="own" placeholder="The words your speaker always says. Words, not names."></textarea>
-  <p class="count" id="count" aria-live="polite"></p>
-  <div class="btns"><button id="clearPick">Clear my picks</button></div>
+  <div class="btns"><button id="clearPick">Clear my words</button></div>
   </details>
+  <div id="cardbar" hidden><span id="cardbarText"></span><button class="red" id="seeCard">See my card</button></div>
 </section>
 
 <section id="v-play" hidden>
@@ -226,9 +244,9 @@ function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 let S={picked:[],view:"home",occ:0,pack:"XM",own:"",words:[],ticks:[],start:0,elapsed:0,running:false,calls:[],code:"",ended:false};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function show(v){S.view=v;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together")renderHost();}
-function cardHTML(words,ticks,live){return words.map((w,i)=>`<${live?"button":"div"} class="sq${i===0?" free":""}${w.split(/\s+/).some(x=>x.length>11)?" long":""}${ticks[i]?" on":""}" data-i="${i}"${live?` aria-pressed="${!!ticks[i]}"`:""}><span>${esc(w)}</span></${live?"button":"div"}>`).join("")}
-function ownWords(){return S.own.split(/[\n,]+/).map(w=>w.trim()).filter(w=>w&&w.length<=40).slice(0,15)}
+function show(v){S.view=v;if($("cardbar"))$("cardbar").hidden=v!=="setup"||!$("ownBox").open||!myWords().length;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together")renderHost();}
+function cardHTML(words,ticks,live,mark){return words.map((w,i)=>`<${live?"button":"div"} class="sq${i===0?" free":""}${mark&&i>0&&mark.includes(w)?" mine":""}${w.split(/\s+/).some(x=>x.length>11)?" long":""}${ticks[i]?" on":""}" data-i="${i}"${live?` aria-pressed="${!!ticks[i]}"`:""}><span>${esc(w)}</span></${live?"button":"div"}>`).join("")}
+function ownWords(){return S.own.split(/\n+/).map(w=>w.trim()).filter(w=>w&&w.length<=40).slice(0,15)}
 function deal(seedCode){
   const p=PACKS[S.pack].words;let picked;
   if(seedCode){picked=shuffle(p,rng(seedOf(seedCode))).slice(0,15);picked=shuffle(picked,Math.random)}
@@ -238,15 +256,19 @@ function deal(seedCode){
 function renderSetup(){
   $("packs").innerHTML=OCC.map(o=>`<button class="chip" aria-pressed="${o[1]===S.pack}" data-pack="${o[1]}">${o[0]}</button>`).join("");
   renderPick();
-  $("own").value=S.own;
   if(!S.words.length)deal();
-  $("preview").innerHTML=cardHTML(S.words,S.ticks,false);
+  drawPreview();
 }
+function myWords(){const own=ownWords();return own.concat(S.picked.filter(w=>!own.includes(w))).slice(0,15)}
+function drawPreview(){$("preview").innerHTML=cardHTML(S.words,S.ticks,false,myWords());updateBar()}
+function updateBar(){const n=myWords().length,open=$("ownBox").open&&S.view==="setup";$("cardbar").hidden=!open||!n;$("cardbarText").textContent=n+" of your words added"}
 function renderPick(){
   const own=ownWords();const full=own.length+S.picked.length>=15;
+  const mw=myWords();
+  $("mine").innerHTML=mw.length?mw.map(w=>`<button class="chip mine-chip" data-rm="${esc(w)}" aria-label="Remove ${esc(w)}">${esc(w)} <b aria-hidden="true">×</b></button>`).join(""):`<p class="empty">None yet. Type a word below or tap one from the pack.</p>`;
   $("pick").innerHTML=PACKS[S.pack].words.map(w=>{const on=S.picked.includes(w);return `<button class="chip" data-w="${esc(w)}" aria-pressed="${on}"${full&&!on?" disabled":""}>${esc(w)}</button>`}).join("");
   const mine=Math.min(15,own.length+S.picked.length);
-  $("count").textContent=S.picked.length+" picked"+(own.length?", "+Math.min(own.length,15)+" of your own":"")+". "+(mine>=15?"Your card is full.":(15-mine)+" more dealt at random from the pack.");
+  $("count").textContent=mine?(mine>=15?"Your card is full. Every square is yours.":mine+" of 16 squares are yours, marked in red on the card. We deal the other "+(15-mine)+"."):"";
 }
 function linesDone(){return LINES.filter(l=>l.every(i=>S.ticks[i])).length}
 function nearSquares(){const n=new Set();for(const l of LINES){const off=l.filter(i=>!S.ticks[i]);if(off.length===1)n.add(off[0])}return n}
@@ -340,7 +362,8 @@ function demo(){const w=[FREE].concat(shuffle(PACKS.XM.words,rng(7)).slice(0,15)
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
   const p=e.target.closest("[data-pack]");if(p){if(S.pack!==p.dataset.pack)S.picked=[];S.pack=p.dataset.pack;S.occ=occOf(S.pack);S.code="";deal();renderSetup();return}
-  const pw=e.target.closest("#pick [data-w]");if(pw){const w=pw.dataset.w;S.picked=S.picked.includes(w)?S.picked.filter(x=>x!==w):S.picked.concat(w);S.code="";deal();renderSetup();return}
+  const rm=e.target.closest("[data-rm]");if(rm){const w=rm.dataset.rm;if(S.picked.includes(w))S.picked=S.picked.filter(x=>x!==w);else{setOwn(ownWords().filter(x=>x!==w));return}S.code="";deal();renderPick();drawPreview();return}
+  const pw=e.target.closest("#pick [data-w]");if(pw){const w=pw.dataset.w;S.picked=S.picked.includes(w)?S.picked.filter(x=>x!==w):S.picked.concat(w);S.code="";deal();renderPick();drawPreview();return}
   const hp=e.target.closest("[data-hp]");if(hp){hostPack=hp.dataset.hp;hostCode="";renderHost();return}
   const sq=e.target.closest("#board .sq");if(sq){tap(+sq.dataset.i);return}
 });
@@ -348,9 +371,13 @@ function goHome(){S.running=false;clearInterval(timer);$("callBox").innerHTML=""
 $("homeBtn").onclick=()=>{if(S.running&&!S.ended){$("leave").hidden=false;return}goHome()};
 $("leaveYes").onclick=goHome;
 $("leaveNo").onclick=()=>{$("leave").hidden=true};
-$("own").oninput=e=>{S.own=e.target.value;store.set("nbb-own",S.own)};
-$("own").onchange=()=>{S.code="";deal();renderPick();$("preview").innerHTML=cardHTML(S.words,S.ticks,false)};
-$("clearPick").onclick=()=>{S.picked=[];S.code="";deal();renderSetup()};
+function setOwn(list){S.own=list.join("\n");store.set("nbb-own",S.own);S.code="";deal();renderPick();drawPreview()}
+function addOwn(){const v=$("ownIn").value.trim().replace(/\s+/g," ");if(!v)return;const list=ownWords();if(list.length+S.picked.length>=15){$("ownIn").value="";return}if(!list.some(x=>x.toLowerCase()===v.toLowerCase())&&!S.picked.includes(v))list.push(v);$("ownIn").value="";setOwn(list);$("ownIn").focus()}
+$("ownAdd").onclick=addOwn;
+$("ownIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addOwn()}};
+$("ownBox").addEventListener("toggle",updateBar);
+$("seeCard").onclick=()=>{$("preview").scrollIntoView({behavior:"smooth",block:"center"})};
+$("clearPick").onclick=()=>{S.picked=[];setOwn([])};
 $("shuffle").onclick=()=>{S.code="";deal();renderSetup()};
 $("start").onclick=()=>{S.ticks=S.words.map((_,i)=>i===0);S.calls=[];S.elapsed=0;S.ended=false;show("play");$("callBox").innerHTML="";$("time").textContent="0:00.0";renderBoard();startClock()};
 $("endBtn").onclick=()=>finish(false);
