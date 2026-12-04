@@ -28,6 +28,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 :root[data-theme=dark] .mark{filter:invert(1)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mark{filter:invert(1)}}
 .brand span{font-weight:400;color:var(--mute)}
+.brand{white-space:nowrap}
+@media(max-width:400px){.brand span{display:none}}
 h1{font-weight:900;font-size:clamp(40px,11vw,56px);line-height:1;letter-spacing:-.03em;margin:20px 0 8px}
 h2{font-weight:900;font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:28px 0 8px}
 h3{font-weight:800;font-size:18px;margin:0 0 4px}
@@ -35,8 +37,9 @@ p{margin:0 0 12px}
 .lede{font-size:17px;max-width:34em}
 .mute{color:var(--mute);font-size:14px}
 .card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:3px solid var(--line);background:var(--bg);margin:16px 0}
-.sq{position:relative;aspect-ratio:1;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:800;font-size:clamp(11px,3.3vw,15px);line-height:1.1;hyphens:auto;overflow-wrap:anywhere;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;background:none;color:inherit;font-family:inherit}
+.sq{position:relative;aspect-ratio:1;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:800;font-size:clamp(11px,3.1vw,15px);line-height:1.1;hyphens:manual;overflow-wrap:break-word;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;background:none;color:inherit;font-family:inherit}
 .sq:focus-visible{outline:3px solid var(--dab);outline-offset:-3px}
+.sq.long{font-size:clamp(9px,2.5vw,12px)}
 .sq.free{background:var(--soft);font-style:italic;font-weight:600}
 .sq.near{background:var(--glow)}
 .sq.on::after{content:"";position:absolute;inset:8%;z-index:2;pointer-events:none;background:var(--dab);opacity:.4;-webkit-mask:var(--cow) center/contain no-repeat;mask:var(--cow) center/contain no-repeat;animation:dab .22s ease-out}
@@ -45,7 +48,7 @@ p{margin:0 0 12px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sq.on::after{opacity:.6}}
 @keyframes dab{from{transform:scale(1.5);opacity:0}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sq.on::after{animation:none}}
-.mini .sq{cursor:default;font-size:clamp(10px,2.8vw,13px)}
+.mini .sq{cursor:default;font-size:clamp(10px,2.7vw,13px)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 button,.btn{font:800 16px/1 Archivo,sans-serif;min-height:48px;padding:0 18px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button.go,.btn.go{background:var(--ink);color:var(--bg)}
@@ -86,6 +89,12 @@ textarea{min-height:110px;resize:vertical}
 footer.sign{margin-top:36px;padding-top:16px;border-top:2px solid var(--line);font-size:14px;display:flex;align-items:center;gap:16px}
 footer.sign b{font-weight:900}
 .back{min-height:44px;padding:0 12px;font-size:14px}
+#callBox{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(528px,calc(100% - 32px));z-index:40;pointer-events:none}
+#callBox .call{margin:0;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#leave{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.leavebox{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:16px;width:min(528px,100%)}
+details.own{border-top:2px solid var(--line);margin-top:20px;padding-top:4px}
+details.own summary{font-weight:800;min-height:48px;display:flex;align-items:center;cursor:pointer}
 [hidden]{display:none!important}
 #boss{position:fixed;inset:0;background:#f6f7f9;color:#1f2328;z-index:50;font:14px/1.4 system-ui,sans-serif;padding:20px 16px;overflow:auto}
 #boss .bh{display:flex;justify-content:space-between;font-weight:600;margin-bottom:14px}
@@ -101,9 +110,9 @@ footer.sign b{font-weight:900}
 
 <section id="v-home">
   <h1>No Bull Bingo</h1>
-  <p class="lede">For anyone sitting through a speech. Fill a card with the words you expect, tick them as they land, and race your table to a full house.</p>
+  <p class="lede">For anyone sitting through a speech. Tick the jargon as it lands and race your table to a full house.</p>
+  <div class="btns"><button class="red grow" data-go="together">Play with your table</button><button class="go grow" data-go="setup">Play on your own</button></div>
   <div class="card mini" id="demo" aria-label="An example card"></div>
-  <div class="btns"><button class="go grow" data-go="setup">Play on your own</button><button class="red grow" data-go="together">Play with your table</button></div>
   <div class="two">
     <div class="panel"><h3>Play together</h3><p>One code for the whole table. Everyone gets the same words in a different order, so the race is fair and the room's in on the joke.</p><button data-go="together">Get a code</button></div>
     <div class="panel"><h3>Learn from it</h3><p>Every word you tick is one the speaker could have cut. After the game, see what they might have said instead.</p><button data-go="clean">Writing a speech?</button></div>
@@ -112,23 +121,23 @@ footer.sign b{font-weight:900}
 </section>
 
 <section id="v-setup" hidden>
-  <h2>Deal your card</h2>
-  <label>The occasion</label><div class="chips" id="occ"></div>
-  <label>Word pack</label><div class="chips" id="packs"></div>
-  <label>Pick your words <span class="mute">(tap to choose; we deal the rest)</span></label>
+  <h2>What are you sitting through?</h2>
+  <div class="chips" id="packs"></div>
+  <div class="btns"><button id="shuffle">Shuffle</button><button class="go grow" id="start">Start the clock</button></div>
+  <div class="card mini" id="preview"></div>
+  <p class="mute">Start the clock when the speaker starts. Tap a square each time a word lands. Tap again if you got it wrong.</p>
+  <details class="own"><summary>Choose your own words</summary>
+  <p class="mute">Tap words to put them on your card, or add your own. We deal the rest.</p>
   <div class="chips pick" id="pick"></div>
   <label for="own">Add your own <span class="mute">(one per line or split by commas)</span></label>
   <textarea id="own" placeholder="The words your speaker always says. Words, not names."></textarea>
   <p class="count" id="count" aria-live="polite"></p>
-  <div class="btns"><button id="deal">Deal the card</button><button id="clearPick">Clear my picks</button></div>
-  <div class="card mini" id="preview"></div>
-  <div class="btns"><button id="shuffle">Shuffle</button><button class="go grow" id="start">Start the clock</button></div>
-  <p class="mute">Start the clock when the speaker starts. Tap a square each time a word lands. Tap again if you got it wrong.</p>
+  <div class="btns"><button id="clearPick">Clear my picks</button></div>
+  </details>
 </section>
 
 <section id="v-play" hidden>
-  <div class="clock"><div class="time" id="time">0:00.0</div><div class="status" id="status">Watching for a line</div></div>
-  <div id="callBox"></div>
+  <div class="clock"><div class="time" id="time">0:00.0</div><div class="status" id="status">Next: a line</div></div>
   <div class="card" id="board"></div>
   <div class="btns"><button id="bossBtn">Boss mode</button><button id="endBtn" class="grow">End the game</button></div>
   <p class="mute" id="near"></p>
@@ -140,23 +149,20 @@ footer.sign b{font-weight:900}
   <p class="mute" id="rMeta"></p>
   <div class="card mini" id="rCard"></div>
   <ul class="calls" id="rCalls"></ul>
-  <div class="msg">Fit the mood and the occasion. Focus on what matters to the audience. Say it in a way that sticks in the mind and reaches through the alcohol.</div>
   <div class="btns"><button class="go grow" id="copyRes">Copy my result</button><button class="grow" id="again">Play again</button></div>
   <p class="mute" id="copied" aria-live="polite"></p>
+  <div class="msg">Fit the mood and the occasion. Focus on what matters to the audience. Say it in a way that sticks in the mind and reaches through the alcohol.</div>
+  <div class="panel fill"><h3>Did your speaker lose focus?</h3><p>Find out where you stand when it's your turn at the front. It's free.</p><a class="btn red" href="https://fff-assessment.themessagebusiness.com/" target="_blank" rel="noopener">Take the free FFF questionnaire</a></div>
   <h2>What they could have said</h2>
   <p>The words you ticked, and a plainer way to say each one.</p>
   <ul class="swaps" id="rSwaps"></ul>
-  <div class="panel fill" style="margin-top:20px"><h3>Did your speaker lose focus?</h3><p>Find out where you stand when it's your turn at the front. It's free.</p><a class="btn red" href="https://fff-assessment.themessagebusiness.com/" target="_blank" rel="noopener">Take the free FFF questionnaire</a></div>
 </section>
 
 <section id="v-together" hidden>
   <h2>Play with your table</h2>
-  <p>One person picks the pack and shares the code. Everyone else types it in. You all get the same sixteen words, dealt in a different order on each phone.</p>
-  <div class="two">
-    <div class="panel"><h3>Hosting?</h3><label>Pick the pack</label><div class="chips" id="hostPacks"></div><div class="code" id="hostCode" aria-live="polite">----</div><div class="btns"><button id="copyInvite" class="grow">Copy the invite</button><button id="hostPlay" class="go grow">Play this code</button></div><p class="mute" id="inviteMsg" aria-live="polite"></p></div>
-    <div class="panel"><h3>Joining?</h3><label for="joinCode">Type the code</label><input type="text" id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="XM-7K2Q"><div class="btns"><button id="joinBtn" class="go grow">Join the game</button></div><p class="mute" id="joinMsg" aria-live="polite"></p></div>
-  </div>
-  <p class="mute">First full house shouts. The host keeps the peace. A shared code deals from the whole pack, so picked and own words stay on solo cards for now.</p>
+  <p>Everyone gets the same sixteen words in a different order. First full house shouts.</p>
+  <div class="panel"><h3>Got a code?</h3><label for="joinCode">Type it here</label><input type="text" id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="XM-7K2Q"><div class="btns"><button id="joinBtn" class="go grow">Join the game</button></div><p class="mute" id="joinMsg" aria-live="polite"></p></div>
+  <div class="panel"><h3>Starting a game?</h3><p class="mute">Pick what you're sitting through, then send the invite to your table. Anyone who taps the link joins straight in.</p><div class="chips" id="hostPacks"></div><div class="code" id="hostCode" aria-live="polite">----</div><div class="btns"><button id="copyInvite" class="red grow">Copy the invite</button><button id="hostPlay" class="go grow">Play this code</button></div><p class="mute" id="inviteMsg" aria-live="polite"></p></div>
 </section>
 
 <section id="v-clean" hidden>
@@ -173,6 +179,8 @@ footer.sign b{font-weight:900}
 <footer class="sign"><img class="mark" src="allcow.svg" alt="Allcow: original thinking, no bull" width="96" height="96"><span class="mute">A game from Allcow Trading Company Ltd.</span></footer>
 </div>
 
+<div id="callBox" aria-live="assertive"></div>
+<div id="leave" hidden><div class="leavebox"><p><b>Leave this game?</b> Your card and time will be lost.</p><div class="btns"><button class="red grow" id="leaveYes">Leave</button><button class="go grow" id="leaveNo">Keep playing</button></div></div></div>
 <div id="boss" hidden role="button" tabindex="0" aria-label="Tap to return to your card">
   <div class="bh"><span>Thursday</span><span>Calendar</span></div>
   <div class="ev"><i>09:00</i><div class="slot">Weekly sync</div></div>
@@ -194,7 +202,8 @@ XM:{name:"Christmas Party",words:["human","what makes us human","a challenging y
 AH:{name:"All-Hands",words:["exciting times","restructure","headcount","unbossing","flatter structure","upskilling","FOBO","doing more with less","on the same page","any questions?","transparency","our people are our greatest asset","north star","efficiencies","right-sizing","strategic priorities","listening exercise","my door is always open","change is the only constant","watch this space","I can't say much yet","customer-centric","one team","growth mindset","stretch targets","nothing is off the table","culture"]},
 SI:{name:"Slides and Images",words:["robot shaking hands with a human","the glowing brain","the iceberg","stock-photo handshake","can you see my screen?","next slide, please","the lightbulb","chess pieces","the rocket launch","the mountain summit","puzzle pieces","the Venn diagram","the 2x2 matrix","this slide is a bit busy","clip art","world map with dots","the target and arrow","people high-fiving","the sunrise","the hockey-stick graph","binary code rain","the Maslow pyramid","the trophy","you can't read this, but"]}
 };
-const OCC=[["Christmas party","XM"],["All-hands","AH"],["Conference keynote","AI"],["Sales kick-off","CC"],["Wedding","XM"]];
+const OCC=[["Christmas party","XM"],["All-hands","AH"],["AI talk","AI"],["Corporate classics","CC"],["Slides and pictures","SI"]];
+const occOf=pk=>Math.max(0,OCC.findIndex(o=>o[1]===pk));
 const SWAP={"circle back":"come back to it","take this offline":"come back to this later","put a pin in it":"put it on hold","boil the ocean":"aim too high","hard stop":"I have to leave at three","hit the ground running":"start straight away","lean in":"get stuck in","paradigm":"model, or way of working","double-click on that":"say more about that","land the plane":"finish","close the loop":"let everyone know it's done","level-set":"agree the facts","singing from the same hymn sheet":"agreed","blank canvas":"a fresh start","park that":"leave that for now","I'll revert":"I'll reply","AI agents":"software that does tasks for you; say which","AI-native":"say what people actually do with it","digital teammates":"software","human in the loop":"a person checks it","context engineering":"giving the AI the right information","evals":"tests","workslop":"say it was poor work","human":"say what you'll do for the humans in this room","what makes us human":"say one thing this team did that no machine could","unbossing":"fewer managers, if that's what it is","flatter structure":"say whose job changes","upskilling":"training, and say in what","FOBO":"say what will change for their jobs","doing more with less":"say what's stopping","synergy":"teamwork","vision":"where we're heading, in one plain sentence","values":"what we actually do when it's hard","going forward":"from now on, or cut it","DNA":"habit","best-in-class":"the best we've seen, and say whose","deep dive":"a close look","low-hanging fruit":"easy wins","circle back":"come back to it on Friday","touch base":"talk","move the needle":"make an impact you can measure","bandwidth":"time, or availability","paradigm shift":"a big change, named","win-win":"good for both of us, and say how","journey":"the plan","stakeholders":"the people it affects, by name","pivot":"change course","alignment":"agreement","at the end of the day":"cut it","game plan":"plan","take it offline":"talk after this","blue-sky thinking":"fresh ideas","drill down":"look closer","ecosystem":"the firms we work with","empower":"let","best practice":"what works","quick win":"something we can fix this week","heavy lifting":"the hard work, and who did it",
 "agentic":"it can take steps on its own; say which","AI-first":"say what the AI does first","game-changer":"say what changes, and for whom","transformative":"say what's different on Monday","copilot":"assistant","the AI journey":"our plan for AI","leverage":"use","unlock":"open up, or allow","harness":"use","seamless":"it works without fuss","robust":"strong, or reliable","delve":"look","revolutionise":"change","use case":"a job it does","10x":"the real number","democratise":"make available to everyone","superpower":"skill","disrupt":"compete with","humans in the loop":"a person checks it","AI-powered":"say what the AI does","productivity gains":"hours saved, with a number",
 "a challenging year":"say what happened","you've all been amazing":"name one thing someone did","one big family":"a team that looks after each other","the elephant in the room":"say the thing","record year":"the number","headwinds":"what went against us","lessons learned":"what we'll do differently","huge shout-out":"thank you, and name them","the CEO's dance moves":"Not the speech's fault. Tick it anyway.","raise a glass":"Fine. Say what to.","Christmas jumper":"Not the speech's fault either.",
@@ -217,7 +226,7 @@ let S={picked:[],view:"home",occ:0,pack:"XM",own:"",words:[],ticks:[],start:0,el
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function show(v){S.view=v;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together")renderHost();}
-function cardHTML(words,ticks,live){return words.map((w,i)=>`<${live?"button":"div"} class="sq${i===0?" free":""}${ticks[i]?" on":""}" data-i="${i}"${live?` aria-pressed="${!!ticks[i]}"`:""}><span>${esc(w)}</span></${live?"button":"div"}>`).join("")}
+function cardHTML(words,ticks,live){return words.map((w,i)=>`<${live?"button":"div"} class="sq${i===0?" free":""}${w.split(/\s+/).some(x=>x.length>11)?" long":""}${ticks[i]?" on":""}" data-i="${i}"${live?` aria-pressed="${!!ticks[i]}"`:""}><span>${esc(w)}</span></${live?"button":"div"}>`).join("")}
 function ownWords(){return S.own.split(/[\n,]+/).map(w=>w.trim()).filter(w=>w&&w.length<=40).slice(0,15)}
 function deal(seedCode){
   const p=PACKS[S.pack].words;let picked;
@@ -226,8 +235,7 @@ function deal(seedCode){
   S.words=[FREE].concat(picked);S.ticks=S.words.map((_,i)=>i===0);S.calls=[];S.elapsed=0;S.ended=false;
 }
 function renderSetup(){
-  $("occ").innerHTML=OCC.map((o,i)=>`<button class="chip" aria-pressed="${i===S.occ}" data-occ="${i}">${o[0]}</button>`).join("");
-  $("packs").innerHTML=Object.keys(PACKS).map(k=>`<button class="chip" aria-pressed="${k===S.pack}" data-pack="${k}">${PACKS[k].name}</button>`).join("");
+  $("packs").innerHTML=OCC.map(o=>`<button class="chip" aria-pressed="${o[1]===S.pack}" data-pack="${o[1]}">${o[0]}</button>`).join("");
   renderPick();
   $("own").value=S.own;
   if(!S.words.length)deal();
@@ -248,15 +256,16 @@ function renderBoard(){
   [...bd.children].forEach((el,i)=>{el.classList.toggle("on",!!S.ticks[i]);el.setAttribute("aria-pressed",!!S.ticks[i]);el.classList.toggle("near",near.has(i))});
   const done=S.ticks.filter(Boolean).length;
   const ln=linesDone();
-  $("status").textContent=done===16?"Full house":ln>=2?"Two lines. Full house next":ln===1?"One line. Two to go for":"Watching for a line";
+  $("status").textContent=done===16?"Full house":ln>=2?"Next: full house":ln===1?"Next: two lines":"Next: a line";
   $("near").textContent=near.size?"One to go: "+[...near].map(i=>"'"+S.words[i]+"'").join(" or "):"";
 }
-let timer=null;
+let timer=null,callTimer=null;
 function tick(){if(S.running){S.elapsed=performance.now()-S.start;$("time").textContent=fmt(S.elapsed)}}
 function startClock(){S.start=performance.now()-S.elapsed;S.running=true;clearInterval(timer);timer=setInterval(tick,100)}
 function callOut(kind,word){
   const t=fmt(S.elapsed);S.calls.push({kind,word,t});buzz([60,40,120]);
   $("callBox").innerHTML=`<div class="call">${kind}!<small>${t} · the winning word was '${esc(word)}'</small></div>`;
+  clearTimeout(callTimer);callTimer=setTimeout(()=>{$("callBox").innerHTML=""},3500);
 }
 function tap(i){
   if(i===0||S.ended)return;
@@ -275,12 +284,12 @@ function finish(full){
   const ticked=S.words.filter((w,i)=>i>0&&S.ticks[i]);
   $("rTitle").textContent=full?"Full house":S.calls.length?S.calls[S.calls.length-1].kind+", and the speech ended":"The speaker got away with it";
   $("rTime").textContent=fmt(S.elapsed);
-  $("rMeta").textContent=OCC[S.occ][0]+(PACKS[S.pack].name.toLowerCase()===OCC[S.occ][0].toLowerCase()?"":" · "+PACKS[S.pack].name)+(S.code?" · code "+S.code:"")+" · "+ticked.length+" of 15 words ticked";
+  $("rMeta").textContent=OCC[S.occ][0]+(S.code?" · code "+S.code:"")+" · "+ticked.length+" of 15 words ticked";
   $("rCard").innerHTML=cardHTML(S.words,S.ticks,false);
   $("rCalls").innerHTML=S.calls.map(c=>`<li><span>${c.kind}: '${esc(c.word)}'</span><b>${c.t}</b></li>`).join("");
   $("rSwaps").innerHTML=ticked.length?ticked.map(w=>`<li><b>${esc(w)}</b><br>${esc(swapFor(w))}</li>`).join(""):`<li>Nothing ticked. A clean speech, or a quiet night.</li>`;
   $("copied").textContent="";
-  setTimeout(()=>show("result"),full?900:0);
+  setTimeout(()=>{$("callBox").innerHTML="";show("result")},full?1200:0);
 }
 function resultText(){
   const ln=S.calls.map(c=>c.kind+" in "+c.t+" ('"+c.word+"')").join("\n");
@@ -291,7 +300,7 @@ async function copy(text,el,ok){try{await navigator.clipboard.writeText(text);el
 /* play together */
 let hostPack="XM",hostCode="";
 function renderHost(){
-  $("hostPacks").innerHTML=Object.keys(PACKS).map(k=>`<button class="chip" aria-pressed="${k===hostPack}" data-hp="${k}">${PACKS[k].name}</button>`).join("");
+  $("hostPacks").innerHTML=OCC.map(o=>`<button class="chip" aria-pressed="${o[1]===hostPack}" data-hp="${o[1]}">${o[0]}</button>`).join("");
   if(!hostCode||hostCode.slice(0,2)!==hostPack)hostCode=newCode(hostPack);
   $("hostCode").textContent=hostCode;
 }
@@ -299,7 +308,7 @@ function playCode(code){
   code=code.toUpperCase().replace(/\s/g,"");
   const pk=code.slice(0,2);
   if(!/^[A-Z]{2}-[2-9A-Z]{4}$/.test(code)||!PACKS[pk])return false;
-  S.pack=pk;S.code=code;S.occ=Math.max(0,OCC.findIndex(o=>o[1]===pk));deal(code);
+  S.pack=pk;S.code=code;S.occ=occOf(pk);deal(code);
   show("play");$("callBox").innerHTML="";$("time").textContent="0:00.0";renderBoard();
   return true;
 }
@@ -329,18 +338,18 @@ function demo(){const w=[FREE].concat(shuffle(PACKS.XM.words,rng(7)).slice(0,15)
 
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
-  const o=e.target.closest("[data-occ]");if(o){S.occ=+o.dataset.occ;if(S.pack!==OCC[S.occ][1])S.picked=[];S.pack=OCC[S.occ][1];S.code="";deal();renderSetup();return}
-  const p=e.target.closest("[data-pack]");if(p){if(S.pack!==p.dataset.pack)S.picked=[];S.pack=p.dataset.pack;S.code="";deal();renderSetup();return}
+  const p=e.target.closest("[data-pack]");if(p){if(S.pack!==p.dataset.pack)S.picked=[];S.pack=p.dataset.pack;S.occ=occOf(S.pack);S.code="";deal();renderSetup();return}
   const pw=e.target.closest("#pick [data-w]");if(pw){const w=pw.dataset.w;S.picked=S.picked.includes(w)?S.picked.filter(x=>x!==w):S.picked.concat(w);S.code="";deal();renderSetup();return}
   const hp=e.target.closest("[data-hp]");if(hp){hostPack=hp.dataset.hp;hostCode="";renderHost();return}
   const sq=e.target.closest("#board .sq");if(sq){tap(+sq.dataset.i);return}
 });
-$("homeBtn").onclick=()=>{if(S.running&&!confirmLeave())return;S.running=false;clearInterval(timer);show("home")};
-function confirmLeave(){return true}
+function goHome(){S.running=false;clearInterval(timer);$("callBox").innerHTML="";$("leave").hidden=true;history.replaceState(null,"",location.pathname);show("home")}
+$("homeBtn").onclick=()=>{if(S.running&&!S.ended){$("leave").hidden=false;return}goHome()};
+$("leaveYes").onclick=goHome;
+$("leaveNo").onclick=()=>{$("leave").hidden=true};
 $("own").oninput=e=>{S.own=e.target.value;store.set("nbb-own",S.own)};
 $("own").onchange=()=>{S.code="";deal();renderPick();$("preview").innerHTML=cardHTML(S.words,S.ticks,false)};
 $("clearPick").onclick=()=>{S.picked=[];S.code="";deal();renderSetup()};
-$("deal").onclick=()=>{S.code="";deal();renderSetup()};
 $("shuffle").onclick=()=>{S.code="";deal();renderSetup()};
 $("start").onclick=()=>{S.ticks=S.words.map((_,i)=>i===0);S.calls=[];S.elapsed=0;S.ended=false;show("play");$("callBox").innerHTML="";$("time").textContent="0:00.0";renderBoard();startClock()};
 $("endBtn").onclick=()=>finish(false);
@@ -349,16 +358,18 @@ $("copyRes").onclick=()=>copy(resultText(),$("copied"),"Copied. Paste it into th
 $("bossBtn").onclick=()=>{$("boss").hidden=false};
 $("boss").onclick=()=>{$("boss").hidden=true};
 $("boss").onkeydown=e=>{if(e.key==="Enter"||e.key===" "||e.key==="Escape")$("boss").hidden=true};
-$("copyInvite").onclick=()=>copy("No Bull Bingo tonight. Open nobullbingo.com, tap 'Play with your table', and type the code "+hostCode+". Same words, different order. First full house shouts.",$("inviteMsg"),"Copied. Paste it into the group chat.");
+$("copyInvite").onclick=()=>copy("No Bull Bingo. Tap to join my table: https://nobullbingo.com/#"+hostCode+"\nOr open nobullbingo.com and type the code "+hostCode+". Same words, different order. First full house shouts.",$("inviteMsg"),"Copied. Paste it into the group chat.");
 $("hostPlay").onclick=()=>{playCode(hostCode);startClock()};
 $("joinBtn").onclick=()=>{if(playCode($("joinCode").value))startClock();else $("joinMsg").textContent="That code doesn't look right. It's two letters, a dash and four characters, like XM-7K2Q."};
 $("checkBtn").onclick=cleanCheck;
 
 S.own=store.get("nbb-own")||"";
+function fromLink(){const c=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(/^[A-Z]{2}-[2-9A-Z]{4}$/.test(c)&&PACKS[c.slice(0,2)]){show("together");$("joinCode").value=c;$("joinMsg").textContent="Code filled in from your invite. Tap Join when the speaker starts.";$("joinBtn").focus();return true}return false}
+window.addEventListener("hashchange",fromLink);
 demo();
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({occ:S.occ,pack:S.pack,own:S.own,picked:S.picked}));
-const boot=d=>{if(d&&d.pack&&PACKS[d.pack]){S.occ=d.occ||0;S.pack=d.pack;S.own=d.own||S.own;S.picked=Array.isArray(d.picked)?d.picked:[]}show("home")};
+const boot=d=>{if(d&&d.pack&&PACKS[d.pack]){S.pack=d.pack;S.occ=occOf(d.pack);S.own=d.own||S.own;S.picked=Array.isArray(d.picked)?d.picked:[]}if(!fromLink())show("home")};
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 }
 </script>
