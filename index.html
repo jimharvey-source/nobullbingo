@@ -158,12 +158,14 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
   <div class="panel fill"><h3>The rules of the house</h3><p>The game laughs at the words, not at the people. Nobody is named, rated or shamed, and the speaker is welcome to play too.</p><p class="mute" style="margin:0">The top-left square is always "I'll keep this brief". You start with it ticked. They always say it.</p></div>
 </section>
 
+<div id="cardbar" hidden><span id="cardbarText"></span><button class="red" id="seeCard">See my card</button></div>
 <section id="v-setup" hidden>
   <h2>What are you sitting through?</h2>
   <div class="chips" id="packs"></div>
   <div class="btns"><button id="shuffle">Shuffle</button><button class="go grow" id="start">Start the clock</button></div>
   <div class="card mini" id="preview"></div>
   <p class="mute">Start the clock when the speaker starts. Tap a square each time a word lands. Tap again if you got it wrong.</p>
+  <div id="setupOwnSlot"></div>
   <details class="own" id="ownBox"><summary>Choose your own words</summary>
   <div class="yours">
     <h3>On your card</h3>
@@ -177,7 +179,6 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
   <div class="chips pick" id="pick"></div>
   <div class="btns"><button id="clearPick">Clear my words</button></div>
   </details>
-  <div id="cardbar" hidden><span id="cardbarText"></span><button class="red" id="seeCard">See my card</button></div>
 </section>
 
 <section id="v-play" hidden>
@@ -208,20 +209,23 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 
 <section id="v-together" hidden>
   <h2 id="togTitle">Start a game</h2>
-  <p>Everyone gets the same words in a different order. A live board shows who's closest, and the first full house wins the room.</p>
+  <p>It's bingo! Everyone gets the same words but in a different order. The winners are the ones who stamp the most words and lines quickest. A live leaderboard shows who's closest to the win, and the first ‘full house’ wins the lot.</p>
   <div class="panel" id="joinPanel"><h3>Got a code?</h3>
     <label for="joinCode">The code</label><input type="text" id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="XM-7K2Q">
     <label for="joinNick">Your name for the board</label><input type="text" id="joinNick" maxlength="20" autocomplete="nickname" placeholder="A first name or a nickname">
     <label class="check"><input type="checkbox" id="joinSpeaker"> I'm the speaker</label>
     <div class="btns"><button id="joinBtn" class="go grow">Join the game</button></div><p class="mute" id="joinMsg" aria-live="polite"></p></div>
   <div class="panel" id="hostPanel"><h3>Set up your game</h3>
-    <label>What are you sitting through?</label><div class="chips" id="hostPacks"></div>
-    <p class="mute" id="hostWordsNote"></p>
+    <label>What kind of speech are you sitting through?</label><div class="chips" id="hostPacks"></div>
+    <div id="hostOwnSlot"></div>
+    <label>The words in your game</label>
+    <div class="card mini" id="hostPreview"></div>
+    <p class="mute">Everyone in your game gets these words, each in a different order.</p>
     <label for="hostNick">Your name for the board</label><input type="text" id="hostNick" maxlength="20" autocomplete="nickname" placeholder="A first name or a nickname">
     <div class="btns"><button id="hostCreate" class="red grow">Create the game</button></div><p class="mute" id="hostMsg" aria-live="polite"></p></div>
   <p class="joinline" id="toJoin">Got a code from a friend? <button class="link" data-go="join">Join their game</button></p>
   <p class="joinline" id="toHost" hidden>No code? <button class="link" data-go="host">Start your own game</button></p>
-  <p class="mute">Names on the board are first names or nicknames. Games close after 24 hours and we delete them after 30 days.</p>
+  <p class="mute">Names on the board are first names or nicknames. Games close after 24 hours, and we delete them after 30 days.</p>
 </section>
 
 <section id="v-lobby" hidden>
@@ -294,7 +298,8 @@ function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 let S={picked:[],view:"home",occ:0,pack:"XM",own:"",words:[],ticks:[],start:0,elapsed:0,running:false,calls:[],code:"",ended:false};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function show(v){let m=null;if(v==="host"||v==="join"){m=v;v="together"}S.view=v;if($("cardbar"))$("cardbar").hidden=v!=="setup"||!$("ownBox").open||!myWords().length;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together"){setMode(m||"host");renderHost()}}
+function show(v){let m=null;if(v==="host"||v==="join"){m=v;v="together"}S.view=v;if($("cardbar"))$("cardbar").hidden=v!=="setup"||!$("ownBox").open||!myWords().length;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together"){setMode(m||"host");renderHost()}placeOwn();updateBar()}
+function placeOwn(){const slot=S.view==="together"?$("hostOwnSlot"):$("setupOwnSlot");if($("ownBox").parentNode!==slot.parentNode||$("ownBox").previousElementSibling!==slot)slot.after($("ownBox"))}
 function setMode(m){const j=m==="join";$("joinPanel").hidden=!j;$("hostPanel").hidden=j;$("toJoin").hidden=j;$("toHost").hidden=!j;$("togTitle").textContent=j?"Join a game":"Start a game"}
 function cardHTML(words,ticks,live,mark){return words.map((w,i)=>`<${live?"button":"div"} class="sq${i===0?" free":""}${mark&&i>0&&mark.includes(w)?" mine":""}${w.split(/\s+/).some(x=>x.length>11)?" long":""}${ticks[i]?" on":""}" data-i="${i}"${live?` aria-pressed="${!!ticks[i]}"`:""}><span>${esc(w)}</span></${live?"button":"div"}>`).join("")}
 function ownWords(){return S.own.split(/\n+/).map(w=>w.trim()).filter(w=>w&&w.length<=40).slice(0,15)}
@@ -311,8 +316,8 @@ function renderSetup(){
   drawPreview();
 }
 function myWords(){const own=ownWords();return own.concat(S.picked.filter(w=>!own.includes(w))).slice(0,15)}
-function drawPreview(){$("preview").innerHTML=cardHTML(S.words,S.ticks,false,myWords());updateBar()}
-function updateBar(){const n=myWords().length,open=$("ownBox").open&&S.view==="setup";$("cardbar").hidden=!open||!n;$("cardbarText").textContent=n+" of your words added"}
+function drawPreview(){const h=cardHTML(S.words,S.ticks,false,myWords());$("preview").innerHTML=h;$("hostPreview").innerHTML=h;updateBar()}
+function updateBar(){const host=S.view==="together"&&!$("hostPanel").hidden;const n=myWords().length,open=$("ownBox").open&&(S.view==="setup"||host);$("cardbar").hidden=!open||!n;$("cardbarText").textContent=n+" of your words added";$("seeCard").textContent=host?"See the card":"See my card"}
 function renderPick(){
   const own=ownWords();const full=own.length+S.picked.length>=15;
   const mw=myWords();
@@ -384,21 +389,20 @@ async function rpc(fn,args){
   if(!r.ok){const m=(j&&j.message)||"";throw new Error(/no such game/.test(m)?"We can't find that game. Check the code.":/closed/.test(m)?"That game has finished.":/full/.test(m)?"That game is full.":"Something went wrong. Try again.")}
   return j;
 }
-let hostPack="XM",E=null,poll=null,pushing=false,pushAgain=false;
+let E=null,poll=null,pushing=false,pushAgain=false;
 const CODE_RE=/^[A-Z]{2}-[2-9A-Z]{4}$/;
 function saveE(){store.set("nbb-event",E?JSON.stringify(E):"")}
 function serverNow(){return Date.now()+(E?E.offset:0)}
 function renderHost(){
-  $("hostPacks").innerHTML=OCC.map(o=>`<button class="chip" aria-pressed="${o[1]===hostPack}" data-hp="${o[1]}">${o[0]}</button>`).join("");
-  const own=ownWords();
-  $("hostWordsNote").textContent=own.length?"Your own words go on everyone's card: "+own.join(", ")+".":"Want your own words on everyone's card? Add them first under Play on your own, then Choose your own words.";
+  $("hostPacks").innerHTML=OCC.map(o=>`<button class="chip" aria-pressed="${o[1]===S.pack}" data-hp="${o[1]}">${o[0]}</button>`).join("");
+  if(!S.words.length||S.words[0]!==FREE||S.code)deal();renderPick();drawPreview();
   const n=store.get("nbb-nick")||"";if(!$("hostNick").value)$("hostNick").value=n;if(!$("joinNick").value)$("joinNick").value=n;
 }
-function hostWords(){const own=ownWords();const picked=S.pack===hostPack?S.picked:[];const mine=own.concat(picked.filter(w=>!own.includes(w))).slice(0,15);return mine.concat(shuffle(PACKS[hostPack].words.filter(w=>!mine.includes(w)),Math.random)).slice(0,15)}
+function hostWords(){return S.words.slice(1)}
 async function createGame(){
   const nick=$("hostNick").value.trim();if(!nick){$("hostMsg").textContent="Put your name in first, so your friends know who's hosting.";$("hostNick").focus();return}
   $("hostCreate").disabled=true;$("hostMsg").textContent="Setting up your game...";
-  try{const ev=await rpc("create_event",{p_pack:hostPack,p_words:hostWords()});await joinGame(ev.code,nick,false,ev.host_token)}
+  try{const ev=await rpc("create_event",{p_pack:S.pack,p_words:hostWords()});await joinGame(ev.code,nick,false,ev.host_token)}
   catch(e){$("hostMsg").textContent=e.message}finally{$("hostCreate").disabled=false}
 }
 async function joinGame(code,nick,speaker,hostToken){
@@ -520,7 +524,7 @@ document.addEventListener("click",e=>{
   const p=e.target.closest("[data-pack]");if(p){if(S.pack!==p.dataset.pack)S.picked=[];S.pack=p.dataset.pack;S.occ=occOf(S.pack);S.code="";deal();renderSetup();return}
   const rm=e.target.closest("[data-rm]");if(rm){const w=rm.dataset.rm;if(S.picked.includes(w))S.picked=S.picked.filter(x=>x!==w);else{setOwn(ownWords().filter(x=>x!==w));return}S.code="";deal();renderPick();drawPreview();return}
   const pw=e.target.closest("#pick [data-w]");if(pw){const w=pw.dataset.w;S.picked=S.picked.includes(w)?S.picked.filter(x=>x!==w):S.picked.concat(w);S.code="";deal();renderPick();drawPreview();return}
-  const hp=e.target.closest("[data-hp]");if(hp){hostPack=hp.dataset.hp;renderHost();return}
+  const hp=e.target.closest("[data-hp]");if(hp){if(S.pack!==hp.dataset.hp)S.picked=[];S.pack=hp.dataset.hp;S.occ=occOf(S.pack);S.code="";deal();renderHost();return}
   const sq=e.target.closest("#board .sq");if(sq){tap(+sq.dataset.i);return}
 });
 function goHome(){leaveGame();S.running=false;clearInterval(timer);$("callBox").innerHTML="";$("leave").hidden=true;history.replaceState(null,"",location.pathname);show("home")}
@@ -532,7 +536,7 @@ function addOwn(){const v=$("ownIn").value.trim().replace(/\s+/g," ");if(!v)retu
 $("ownAdd").onclick=addOwn;
 $("ownIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addOwn()}};
 $("ownBox").addEventListener("toggle",updateBar);
-$("seeCard").onclick=()=>{$("preview").scrollIntoView({behavior:"smooth",block:"center"})};
+$("seeCard").onclick=()=>{$(S.view==="together"?"hostPreview":"preview").scrollIntoView({behavior:"smooth",block:"center"})};
 $("clearPick").onclick=()=>{S.picked=[];setOwn([])};
 $("shuffle").onclick=()=>{S.code="";deal();renderSetup()};
 $("start").onclick=()=>{S.ticks=S.words.map((_,i)=>i===0);S.calls=[];S.elapsed=0;S.ended=false;show("play");$("callBox").innerHTML="";$("time").textContent="0:00.0";renderBoard();startClock()};
