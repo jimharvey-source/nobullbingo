@@ -56,6 +56,9 @@ button.go,.btn.go{background:var(--ink);color:var(--bg)}
 button.red{background:var(--dab);border-color:var(--dab);color:#fff}
 button:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
 button:active{transform:translateY(1px)}
+.joinline{margin:4px 0 16px;color:var(--mute)}
+button.link{min-height:0;padding:0;border:0;background:none;color:var(--ink);font-family:inherit;font-weight:700;font-size:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:3px;display:inline}
+.panel[hidden],.joinline[hidden]{display:none}
 .grow{flex:1 1 200px}
 .panel{border:2px solid var(--line);padding:16px;margin:14px 0}
 .panel.fill{background:var(--soft);border-color:var(--soft)}
@@ -142,10 +145,11 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 <section id="v-home">
   <h1>No Bull Bingo</h1>
   <p class="lede">Enjoy the speech and play the game. Choose the words on the bingo card. Share it with your friends. Play to win and remember to be kind. <a href="manifesto.html">Read our manifesto</a>.</p>
-  <div class="btns"><button class="red grow" data-go="together">Play with your friends</button><button class="go grow" data-go="setup">Play on your own</button></div>
+  <div class="btns"><button class="red grow" data-go="host">Start a game and invite your friends</button><button class="go grow" data-go="setup">Play on your own</button></div>
+  <p class="joinline">Got a code from a friend? <button class="link" data-go="join">Join their game</button></p>
   <div class="card mini" id="demo" aria-label="An example card"></div>
   <div class="two">
-    <div class="panel"><h3>Play together</h3><p>One code for all your friends. Everyone gets the same words in a different order, and a live board shows who's closest.</p><button data-go="together">Start or join a game</button></div>
+    <div class="panel"><h3>Play together</h3><p>One code for all your friends. Everyone gets the same words in a different order, and a live board shows who's closest.</p><button data-go="host">Start a game</button></div>
     <div class="panel"><h3>Learn from it</h3><p>Every word you tick is one the speaker could have cut. After the game, see what they might have said instead.</p><button data-go="clean">Writing a speech?</button></div>
   </div>
   <div class="panel fill"><h3>The rules of the house</h3><p>The game laughs at the words, not at the people. Nobody is named, rated or shamed, and the speaker is welcome to play too.</p><p class="mute" style="margin:0">The top-left square is always "I'll keep this brief". You start with it ticked. They always say it.</p></div>
@@ -200,18 +204,20 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 </section>
 
 <section id="v-together" hidden>
-  <h2>Play with your friends</h2>
+  <h2 id="togTitle">Start a game</h2>
   <p>Everyone gets the same words in a different order. A live board shows who's closest, and the first full house wins the room.</p>
-  <div class="panel"><h3>Got a code?</h3>
+  <div class="panel" id="joinPanel"><h3>Got a code?</h3>
     <label for="joinCode">The code</label><input type="text" id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="XM-7K2Q">
     <label for="joinNick">Your name for the board</label><input type="text" id="joinNick" maxlength="20" autocomplete="nickname" placeholder="A first name or a nickname">
     <label class="check"><input type="checkbox" id="joinSpeaker"> I'm the speaker</label>
     <div class="btns"><button id="joinBtn" class="go grow">Join the game</button></div><p class="mute" id="joinMsg" aria-live="polite"></p></div>
-  <div class="panel"><h3>Starting a game?</h3>
+  <div class="panel" id="hostPanel"><h3>Set up your game</h3>
     <label>What are you sitting through?</label><div class="chips" id="hostPacks"></div>
     <p class="mute" id="hostWordsNote"></p>
     <label for="hostNick">Your name for the board</label><input type="text" id="hostNick" maxlength="20" autocomplete="nickname" placeholder="A first name or a nickname">
     <div class="btns"><button id="hostCreate" class="red grow">Create the game</button></div><p class="mute" id="hostMsg" aria-live="polite"></p></div>
+  <p class="joinline" id="toJoin">Got a code from a friend? <button class="link" data-go="join">Join their game</button></p>
+  <p class="joinline" id="toHost" hidden>No code? <button class="link" data-go="host">Start your own game</button></p>
   <p class="mute">Names on the board are first names or nicknames. Games close after 24 hours and we delete them after 30 days.</p>
 </section>
 
@@ -285,7 +291,8 @@ function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 let S={picked:[],view:"home",occ:0,pack:"XM",own:"",words:[],ticks:[],start:0,elapsed:0,running:false,calls:[],code:"",ended:false};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function show(v){S.view=v;if($("cardbar"))$("cardbar").hidden=v!=="setup"||!$("ownBox").open||!myWords().length;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together")renderHost();}
+function show(v){let m=null;if(v==="host"||v==="join"){m=v;v="together"}S.view=v;if($("cardbar"))$("cardbar").hidden=v!=="setup"||!$("ownBox").open||!myWords().length;for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+v;$("homeBtn").hidden=v==="home";window.scrollTo(0,0);if(v==="setup")renderSetup();if(v==="together"){setMode(m||"host");renderHost()}}
+function setMode(m){const j=m==="join";$("joinPanel").hidden=!j;$("hostPanel").hidden=j;$("toJoin").hidden=j;$("toHost").hidden=!j;$("togTitle").textContent=j?"Join a game":"Start a game"}
 function cardHTML(words,ticks,live,mark){return words.map((w,i)=>`<${live?"button":"div"} class="sq${i===0?" free":""}${mark&&i>0&&mark.includes(w)?" mine":""}${w.split(/\s+/).some(x=>x.length>11)?" long":""}${ticks[i]?" on":""}" data-i="${i}"${live?` aria-pressed="${!!ticks[i]}"`:""}><span>${esc(w)}</span></${live?"button":"div"}>`).join("")}
 function ownWords(){return S.own.split(/\n+/).map(w=>w.trim()).filter(w=>w&&w.length<=40).slice(0,15)}
 function deal(seedCode){
@@ -531,7 +538,7 @@ $("endBtn").onclick=async()=>{
   if(E.host_token){$("endBtn").disabled=true;try{await rpc("end_event",{p_code:E.code,p_host_token:E.host_token});await refresh()}catch(e){$("near").textContent=e.message}$("endBtn").disabled=false;return}
   $("leave").hidden=false;
 };
-$("again").onclick=()=>{if(E){leaveGame();history.replaceState(null,"",location.pathname);show("together");return}S.words=[];show("setup")};
+$("again").onclick=()=>{if(E){leaveGame();history.replaceState(null,"",location.pathname);show("host");return}S.words=[];show("setup")};
 $("copyRes").onclick=()=>copy(resultText(),$("copied"),"Copied. Paste it into the work chat.");
 $("bossBtn").onclick=()=>{$("boss").hidden=false};
 $("boss").onclick=()=>{$("boss").hidden=true};
@@ -550,7 +557,7 @@ function fromLink(){const c=decodeURIComponent(location.hash.slice(1)).toUpperCa
   let saved=null;try{saved=JSON.parse(store.get("nbb-event")||"null")}catch(e){}
   if(saved&&saved.code===c&&!saved.ended_at){E=saved;enterGame();return true}
   if(E&&E.code===c)return true;
-  show("together");$("joinCode").value=c;$("joinMsg").textContent="Code filled in from your invite. Add your name and tap Join.";$("joinNick").focus();return true}return false}
+  show("join");$("joinCode").value=c;$("joinMsg").textContent="Code filled in from your invite. Add your name and tap Join.";$("joinNick").focus();return true}return false}
 window.addEventListener("hashchange",fromLink);
 demo();
 const hot=window.claude&&window.claude.hot;
