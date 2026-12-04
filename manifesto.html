@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our manifesto · No Bull Bingo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Why Allcow made No Bull Bingo: a challenge to the speaker and the crowd to demand more and do better.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--line:light-dark(#111111,#e9e9e9);--mute:light-dark(#555,#b5b5b5);--dab:#e3203a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.brand{font-weight:900;font-size:15px;color:inherit;text-decoration:none;white-space:nowrap}
+.brand span{font-weight:400;color:var(--mute)}
+h1{font-weight:900;font-size:clamp(40px,11vw,56px);line-height:1;letter-spacing:-.03em;margin:24px 0 20px}
+.manifesto p{margin:0 0 16px;font-size:clamp(18px,4.6vw,21px);line-height:1.5}
+.manifesto p:first-child{font-weight:800}
+.close{border-left:6px solid var(--dab);padding:4px 0 4px 14px;font-weight:900;font-size:clamp(20px,5.2vw,24px);line-height:1.3;margin:24px 0}
+.btn{font:800 16px/1 Archivo,sans-serif;min-height:48px;padding:0 18px;border:2px solid var(--dab);background:var(--dab);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:100%}
+.btn:focus-visible,.brand:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
+footer.sign{margin-top:36px;padding-top:16px;border-top:2px solid var(--line);font-size:14px;display:flex;align-items:center;gap:16px;color:var(--mute)}
+.mark{width:96px;height:96px;flex:none}
+:root[data-theme=dark] .mark{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mark{filter:invert(1)}}
+@media(max-width:400px){.brand span{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><a class="brand" href="/">No Bull Bingo <span>by Allcow</span></a></header>
+<h1>Our manifesto</h1>
+<div class="manifesto">
+<p>We love a good speech at Allcow. But we struggle with buzzwords, bullshit and business bollocks.</p>
+<p>Why? Because when people come together, they want to feel honoured, respected, and inspired by the speaker. When the speaker defaults to clichés and corporate code, the moment is missed to make people feel good, and opportunities are lost.</p>
+<p>So we created this app as a challenge to the speaker and the crowd to demand more and do better.</p>
+</div>
+<p class="close">We want people to stand out for the right reasons every time they stand up to speak.</p>
+<a class="btn" href="/">Play No Bull Bingo</a>
+<footer class="sign"><img class="mark" src="allcow.svg" alt="Allcow: original thinking, no bull" width="96" height="96"><span>A game from Allcow Trading Company Ltd.</span></footer>
+</div>
+</body>
+</html>
