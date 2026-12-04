@@ -129,6 +129,13 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 .racetop{font-weight:800;font-size:15px;margin:10px 0 0;padding:8px 12px;background:var(--soft);overflow-wrap:anywhere}
 .racetop b{color:var(--dab)}
 .waiting{font-weight:800;font-size:18px;border-left:6px solid var(--dab);padding:4px 0 4px 14px}
+.winner{background:var(--dab);color:#fff;padding:22px 20px 24px;margin:8px 0 24px;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.winner .moo{font-weight:900;font-size:clamp(44px,14vw,68px);line-height:1;letter-spacing:-.03em;margin:0 0 12px}
+.winner .moo::before{content:"";display:block;width:64px;height:64px;margin:0 auto 10px;background:#fff;-webkit-mask:var(--cow) center/contain no-repeat;mask:var(--cow) center/contain no-repeat}
+.winner p{font-weight:800;font-size:22px;line-height:1.25;margin:0}
+.winner p+p{font-weight:600;font-size:17px;margin-top:10px;opacity:.95}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.winner{animation:none}}
 .award{border:2px solid var(--line);padding:12px 14px;margin:10px 0}
 .award b{display:block;font-size:14px;color:var(--mute);font-weight:700}
 .award span{font-weight:900;font-size:20px}
@@ -192,12 +199,13 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 </section>
 
 <section id="v-result" hidden>
+  <div class="winner" id="winner" hidden></div>
+  <div id="awards" hidden></div>
   <h2 id="rTitle">Full house</h2>
   <div class="big" id="rTime"></div>
   <p class="mute" id="rMeta"></p>
   <div class="card mini" id="rCard"></div>
   <ul class="calls" id="rCalls"></ul>
-  <div id="awards" hidden></div>
   <div class="btns"><button class="go grow" id="copyRes">Copy my result</button><button class="grow" id="again">Play again</button></div>
   <p class="mute" id="copied" aria-live="polite"></p>
   <div class="msg">Fit the mood and the occasion. Focus on what matters to the audience. Say it in a way that sticks in the mind and reaches through the alcohol.</div>
@@ -352,7 +360,7 @@ function tap(i){
   if(S.ticks[i])buzz(30);
   const after=linesDone(),done=S.ticks.every(Boolean);
   if(S.ticks[i]){
-    if(done){callOut("Full house",S.words[i]);if(E){S.running=false;clearInterval(timer);E.full_ms=Math.round(S.elapsed);saveE();renderBoard();pushProgress();$("near").textContent="Full house! The board shows the race. Results come when the host ends the speech.";return}finish(true);return}
+    if(done){callOut("Full house",S.words[i]);if(E){S.running=false;clearInterval(timer);E.full_ms=Math.round(S.elapsed);saveE();renderBoard();pushProgress();$("near").textContent="Full house!";return}finish(true);return}
     if(before<1&&after>=1&&!S.calls.some(c=>c.kind==="Line"))callOut("Line",S.words[i]);
     else if(before<2&&after>=2&&!S.calls.some(c=>c.kind==="Two lines"))callOut("Two lines",S.words[i]);
   }
@@ -365,7 +373,7 @@ function finish(full,fromServer){
   $("rTitle").textContent=full?"Full house":S.calls.length?S.calls[S.calls.length-1].kind+", and the speech ended":"The speaker got away with it";
   $("rTime").textContent=fmt(S.elapsed);
   if(E&&E.full_ms!=null)$("rTime").textContent=fmt(E.full_ms);
-  if(E&&E.board&&fromServer){$("awards").hidden=false;$("awards").innerHTML=awardsHTML(E.board);renderList($("finalRace"),E.board.players);$("rTitle").textContent=E.is_speaker?"The speech is over":$("rTitle").textContent}else $("awards").hidden=true;
+  if(E&&E.board&&fromServer){$("winner").hidden=false;$("winner").innerHTML=winnerHTML(E.board);$("awards").hidden=false;$("awards").innerHTML=awardsHTML(E.board);renderList($("finalRace"),ranked(E.board.players).concat(E.board.players.filter(p=>p.is_speaker)));const w=ranked(E.board.players)[0];$("rTitle").textContent=E.is_speaker?"The speech is over":"Your card";if(w&&w.nick===E.nick)buzz([100,50,100,50,200])}else{$("winner").hidden=true;$("awards").hidden=true}
   if(E&&E.is_speaker){$("rCard").innerHTML="";$("rCalls").innerHTML=""}
   $("rMeta").textContent=OCC[S.occ][0]+(S.code?" · code "+S.code:"")+" · "+ticked.length+" of 15 words ticked";
   $("rCard").innerHTML=cardHTML(S.words,S.ticks,false);
@@ -481,6 +489,20 @@ function endedForAll(){
   clearInterval(poll);poll=null;S.running=false;clearInterval(timer);
   if(S.view!=="result")finish(S.ticks.every(Boolean),true);
 }
+function ranked(pl){return pl.filter(p=>!p.is_speaker).sort((a,c)=>(a.full_ms==null)-(c.full_ms==null)||(a.full_ms||0)-(c.full_ms||0)||c.lines-a.lines||c.count-a.count)}
+function scoreWords(p){return p.full_ms!=null?"a full house in "+fmt(p.full_ms):p.lines>=2?"two lines, "+p.count+" of 15":p.lines===1?"a line, "+p.count+" of 15":p.count+" of 15"}
+function winnerHTML(b){
+  const r=ranked(b.players),w=r[0],me=r.find(p=>p.nick===E.nick);
+  let main;
+  if(!w||!w.count)main="The speech is over and nobody ticked a thing. The speaker got away with it.";
+  else if(w.full_ms!=null)main=(w.nick===E.nick?"You've":esc(w.nick)+" has")+" won the game with "+scoreWords(w)+".";
+  else{const tied=r.filter(p=>p.lines===w.lines&&p.count===w.count).sort((a,c)=>(c.nick===E.nick)-(a.nick===E.nick));
+    main=tied.length>1?"The speech is over. "+tied.map(p=>p.nick===E.nick?"you":esc(p.nick)).join(", ").replace(/, ([^,]*)$/," and $1").replace(/^./,c=>c.toUpperCase())+" tie with "+scoreWords(w)+".":"The speech is over. "+(w.nick===E.nick?"You win":esc(w.nick)+" wins")+" with "+scoreWords(w)+"."}
+  let mine="";
+  if(me&&me!==w&&!(w.full_ms==null&&me.lines===w.lines&&me.count===w.count)){const pos=r.indexOf(me)+1;mine="You came "+ordinal(pos)+" of "+r.length+" with "+scoreWords(me)+"."}
+  return `<div class="moo">Mooove on!</div><p>${main}</p>${mine?`<p>${mine}</p>`:""}`;
+}
+function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
 function awardsHTML(b){
   const pl=b.players.filter(p=>!p.is_speaker),wc=b.word_counts||{};const out=[];
   const top=Object.entries(wc).sort((a,c)=>c[1]-a[1])[0];
