@@ -75,7 +75,7 @@ button.link{min-height:0;padding:0;border:0;background:none;color:var(--ink);fon
 .pick .chip:disabled{opacity:.35;cursor:not-allowed}
 .count{font-weight:800;margin:10px 0 0}
 label{display:block;font-weight:800;margin:14px 0 6px}
-textarea,input[type=text]{width:100%;font:16px/1.4 Archivo,sans-serif;padding:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0}
+textarea,input[type=text],input[type=email]{width:100%;font:16px/1.4 Archivo,sans-serif;padding:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0}
 textarea{min-height:110px;resize:vertical}
 .clock{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:16px}
 .time{font-weight:900;font-size:clamp(40px,13vw,64px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
@@ -146,6 +146,14 @@ details.own summary{font-weight:800;min-height:48px;display:flex;align-items:cen
 #boss .ev{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:10px 0;border-top:1px solid #d8dde3}
 #boss .ev i{font-style:normal;color:#57606a}
 #boss .slot{background:#dbe9fb;border-left:3px solid #2f6fd1;padding:6px 8px}
+/* newsletter sign-up: filled in by signupHTML() on the home and results screens */
+.signup .addrow button{padding:0 16px}
+.signup a{color:inherit;font-weight:600;text-decoration-color:var(--dab);text-decoration-thickness:2px;text-underline-offset:3px}
+.signup .mute{margin:8px 0 0}
+.signup .err{font-weight:800;margin:8px 0 0}
+.signup .err:empty{display:none}
+.signup .trap{position:absolute;left:-9999px}
+@media(max-width:400px){.signup .addrow{flex-wrap:wrap}.signup .addrow button{flex:1 1 100%}}
 footer.sign a{color:inherit;font-weight:600;text-decoration-color:var(--dab);text-decoration-thickness:2px;text-underline-offset:3px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -167,6 +175,7 @@ footer.sign a{color:inherit;font-weight:600;text-decoration-color:var(--dab);tex
     <div class="panel"><h3>Learn from it</h3><p>Every word you tick is one the speaker could have cut. After the game, see what they might have said instead.</p><button data-go="clean">Writing a speech?</button></div>
   </div>
   <div class="panel fill"><h3>The rules of the house</h3><p>The game laughs at the words, not at the people. Nobody is named, rated or shamed, and the speaker is welcome to play too.</p><p class="mute" style="margin:0">Play on your own and the top-left square is always "be brief". You start with it ticked. They always say it.</p></div>
+  <div class="panel signup" id="signupHome"></div>
 </section>
 
 <div id="cardbar" hidden><span id="cardbarText"></span><button class="red" id="seeCard">See my card</button></div>
@@ -213,6 +222,7 @@ footer.sign a{color:inherit;font-weight:600;text-decoration-color:var(--dab);tex
   <div class="btns"><button class="go grow" id="copyRes">Copy my result</button><button class="grow" id="again">Play again</button></div>
   <p class="mute" id="copied" aria-live="polite"></p>
   <div class="msg">Fit the mood and the occasion. Focus on what matters to the audience. Say it in a way that sticks in the mind and reaches through the alcohol.</div>
+  <div class="panel signup" id="signupResult"></div>
   <div class="panel fill"><h3>Did your speaker lose focus?</h3><p>Find out where you stand when it's your turn at the front. It's free.</p><a class="btn red" href="https://fff-assessment.themessagebusiness.com/" target="_blank" rel="noopener">Take the free FFF questionnaire</a></div>
   <h2>What they could have said</h2>
   <p>The words you ticked, and a plainer way to say each one.</p>
@@ -579,10 +589,35 @@ function cleanCheck(){
   <label>Your draft, marked</label><div class="out">${marked}</div>`;
 }
 
+/* newsletter sign-up (24 Dec 2026): goes to the Presentation Guru Newsletter through /api/signup */
+const SIGNUP=["signupHome","signupResult"];
+function signupHTML(id){return `<h3>Be the speaker nobody can play bingo on</h3><p>The Presentation Guru newsletter helps you write and give a better speech. It's free and comes about once a month.</p>
+  <form data-signup novalidate><label for="${id}In">Your email address</label>
+  <div class="addrow"><input type="email" id="${id}In" name="email" maxlength="254" autocomplete="email" inputmode="email" aria-describedby="${id}Err"><button class="red">Send it to me</button></div>
+  <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  <p class="err" id="${id}Err" role="alert"></p>
+  <p class="mute">We'll email you a link to confirm. You can leave whenever you like. <a href="privacy.html#newsletter">How we use your address</a></p></form>`}
+function drawSignup(){const done=store.get("nbb-signup")==="1";for(const id of SIGNUP){$(id).hidden=done;$(id).innerHTML=done?"":signupHTML(id)}}
+async function sendSignup(form){
+  const err=form.querySelector(".err"),box=form.elements.email,btn=form.querySelector("button"),email=box.value.trim();
+  const fail=m=>{err.textContent=m;box.focus()};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fail("That email address doesn't look right. Check it and try again.");return}
+  err.textContent="";btn.disabled=true;btn.textContent="Sending...";
+  let r=null,j=null;
+  try{r=await fetch("/api/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,host:!!(E&&E.host_token),website:form.elements.website.value})});j=await r.json()}catch(e){}
+  btn.disabled=false;btn.textContent="Send it to me";
+  if(!r){fail("No connection. Check your signal and try again.");return}
+  if(!r.ok||!j||j.ok!==true){fail((j&&j.error)||"We can't reach the list at the moment. Try again in a few minutes.");return}
+  store.set("nbb-signup","1");
+  for(const id of SIGNUP)$(id).innerHTML=`<h3>Check your inbox</h3><p>If you're new to the list, we've sent a link to <b>${esc(email)}</b>. Tap it to confirm. If you're already on the list, there's nothing more to do.</p><button class="link" data-resign>Use a different address</button>`;
+}
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-signup]");if(f){e.preventDefault();sendSignup(f)}});
+
 /* demo card on home */
 function demo(){const w=[FREE].concat(shuffle(PACKS.XM.words,rng(7)).slice(0,15));const t=w.map((_,i)=>[0,1,5,6,10,12].includes(i));$("demo").innerHTML=cardHTML(w,t,false)}
 
 document.addEventListener("click",e=>{
+  const rs=e.target.closest("[data-resign]");if(rs){const id=rs.closest(".signup").id;store.set("nbb-signup","");drawSignup();$(id+"In").focus();return}
   const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
   const p=e.target.closest("[data-pack]");if(p){if(S.pack!==p.dataset.pack)dropPicked();S.pack=p.dataset.pack;S.occ=occOf(S.pack);S.code="";deal();renderSetup();return}
   const rm=e.target.closest("[data-rm]");if(rm){S.dropNote="";const w=rm.dataset.rm;if(S.picked.includes(w))S.picked=S.picked.filter(x=>x!==w);else{setOwn(ownWords().filter(x=>x!==w));return}S.code="";deal();renderPick();drawPreview();return}
@@ -632,7 +667,7 @@ function fromLink(){const c=decodeURIComponent(location.hash.slice(1)).toUpperCa
   if(E&&E.code===c)return true;
   show("join");$("joinCode").value=c;$("joinMsg").textContent="Code filled in from your invite. Add your name and tap Join.";$("joinNick").focus();return true}return false}
 window.addEventListener("hashchange",fromLink);
-demo();
+demo();drawSignup();
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({occ:S.occ,pack:S.pack,own:S.own,picked:S.picked}));
 const boot=d=>{if(d&&d.pack&&PACKS[d.pack]){S.pack=d.pack;S.occ=occOf(d.pack);S.own=d.own||S.own;S.picked=Array.isArray(d.picked)?d.picked:[]}if(!fromLink())show("home")};
