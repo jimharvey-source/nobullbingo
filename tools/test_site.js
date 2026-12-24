@@ -194,7 +194,11 @@ async function pageTests(url) {
   ok("privacy page: no sideways scroll", !(await wide(p)));
   if (shots) await p.screenshot({ path: path.join(shots, "privacy.png"), fullPage: true });
   await p.goto(url + "/manifesto.html"); ok("manifesto opens", /good speech/.test(await p.textContent("body")));
-  for (const f of ["index.html", "privacy.html", "manifesto.html"]) ok(f + ": no em dashes", !fs.readFileSync(path.join(__dirname, "..", f), "utf8").includes("\u2014"));
+  for (const f of ["index.html", "privacy.html", "manifesto.html"]) {
+    const text = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+    ok(f + ": no em dashes", !text.includes("\u2014"));
+    ok(f + ": search engines let in", !/noindex/i.test(text));
+  }
 
   same("no script errors on any page", errors, []);
   await browser.close();
